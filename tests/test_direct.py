@@ -44,3 +44,11 @@ def test_masked_cli_token_is_rejected():
     from jack.agent_api import looks_like_session_id
     assert not looks_like_session_id("x" * 54)
     assert looks_like_session_id("00D000000000001!" + "A" * 96)
+
+
+def test_apex_source_lines_split_into_title_and_url():
+    from jack.agent_api import parse_source_lines
+    got = parse_source_lines("- Identity Resolution Match Methods: https://help.salesforce.com/s/a?x=1&y=2\n"
+                             "- Zero Copy: https://www.salesforce.com/zero-copy/\n\n")
+    assert got == [{"title": "Identity Resolution Match Methods", "url": "https://help.salesforce.com/s/a?x=1&y=2"},
+                   {"title": "Zero Copy", "url": "https://www.salesforce.com/zero-copy/"}]

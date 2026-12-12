@@ -14,6 +14,19 @@ import httpx
 API = os.environ.get("SF_AGENT_API_HOST", "https://api.salesforce.com") + "/einstein/ai-agent/v1"
 
 
+def parse_source_lines(block: str) -> list[dict]:
+    """Apex returns sources as '- Title: https://...' lines; split each at the last ': http'."""
+    out = []
+    for line in block.splitlines():
+        line = line.strip().removeprefix("- ").strip()
+        title, sep, rest = line.rpartition(": http")
+        if sep:
+            out.append({"title": title or "Source", "url": "http" + rest})
+        elif line.startswith("http"):
+            out.append({"title": "Source", "url": line})
+    return out
+
+
 def looks_like_session_id(token: str) -> bool:
     """A Salesforce session id is '<15-18 char org id>!<long secret>'. A masked token isn't."""
     org, _, rest = token.partition("!")
@@ -126,7 +139,7 @@ class ApexRest(SalesforceAuth):
                            json={"question": question})
         r.raise_for_status()
         a = r.json()
-        sources = [{"title": line, "url": line} for line in (a.get("sources") or "").splitlines() if line.strip()]
+        sources = parse_source_lines(a.get("sources") or "")
         return {"text": a.get("text") or "", "sources": sources, "constraint": a.get("constraintKey"),
                 "research": a.get("mode")}
 
