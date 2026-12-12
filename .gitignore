@@ -6,3 +6,8 @@ __pycache__/
 .sf/
 .sfdx/
 node_modules/
+
+# retrieved by sf agent publish; not source
+force-app/main/default/aiAgentDefinitionVersions/
+force-app/main/default/aiAgents/
+.sfdx/

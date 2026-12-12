@@ -77,3 +77,26 @@ def test_cli_path_drives_the_published_agent(monkeypatch):
     assert m["mode"] == "cli" and m["text"].startswith("Recommendation") and m["constraint"] == "NO_SNOWFLAKE"
     c.delete(f"/api/session/{r['session_id']}")
     assert calls == ["start", "send", "end"]
+
+
+def test_agent_refusal_falls_back_to_apex(monkeypatch):
+    from server import app as srv
+    from jack import agent_api
+    monkeypatch.setenv("JACK_SF_ORG", "trustgate")
+    monkeypatch.setattr(agent_api.AgentCli, "configured", staticmethod(lambda: True))
+
+    def fake_sf(self, *args, timeout=150):
+        if args[0] == "start":
+            return {"sessionId": "S1"}
+        if args[0] == "send":
+            return {"messages": [{"message": "The research step returned an empty result, so I can't answer."}]}
+        return {}
+
+    monkeypatch.setattr(agent_api.AgentCli, "_sf", fake_sf)
+    monkeypatch.setattr(agent_api.ApexRest, "ask", lambda self, q: {
+        "text": "Recommendation: keep zero copy. [Fact]", "sources": [], "constraint": "NO_SNOWFLAKE", "research": "CLAUDE"})
+    monkeypatch.setattr(srv, "_cli", None)
+    monkeypatch.setattr(srv, "_apex", None)
+    r = c.post("/api/session", json={"mode": "cli"}).json()
+    m = c.post("/api/message", json={"session_id": r["session_id"], "text": "No Snowflake"}).json()
+    assert m["mode"] == "apex" and m["text"].startswith("Recommendation") and m["fell_back"] == ["cli: RuntimeError"]

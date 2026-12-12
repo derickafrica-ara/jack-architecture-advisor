@@ -77,12 +77,43 @@ class AgentApi(SalesforceAuth):
 
 
 class ApexRest(SalesforceAuth):
+    """Apex REST with either the External Client App token or, on a laptop, the sf CLI login."""
+
+    def __init__(self):
+        if SalesforceAuth.configured():
+            super().__init__()
+            self._cli_org = None
+        else:
+            self._cli_org = os.environ["JACK_SF_ORG"]
+            self._token, self._token_at, self.domain = None, 0.0, ""
+            self.http = httpx.Client(timeout=130)
+
+    @staticmethod
+    def configured() -> bool:
+        return SalesforceAuth.configured() or AgentCli.configured()
+
+    def token(self) -> str:
+        if self._cli_org is None:
+            return super().token()
+        if not self._token or time.time() - self._token_at > 900:
+            import json
+            import subprocess
+            p = subprocess.run(["sf", "org", "display", "--target-org", self._cli_org, "--json"],
+                               capture_output=True, text=True, timeout=60)
+            r = json.loads(p.stdout or "{}").get("result") or {}
+            if not r.get("accessToken"):
+                raise RuntimeError("sf org display returned no session; run sf org login web")
+            self._token, self._token_at = r["accessToken"], time.time()
+            self.domain = r["instanceUrl"].rstrip("/")
+        return self._token
+
     """Backup path when the org can't run agents: the same Apex research service, called over
     Apex REST. Salesforce and Claude still produce the answer; only the Agentforce reasoning
     step (topic and action selection) is skipped."""
 
     def ask(self, question: str) -> dict:
-        r = self.http.post(f"{self.domain}/services/apexrest/jack/advise", headers=self._h(),
+        headers = self._h()  # resolves the token (and, for the CLI login, the instance URL) first
+        r = self.http.post(f"{self.domain}/services/apexrest/jack/advise", headers=headers,
                            json={"question": question})
         r.raise_for_status()
         a = r.json()

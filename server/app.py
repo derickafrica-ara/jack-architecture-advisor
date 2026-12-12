@@ -72,6 +72,13 @@ def agent() -> AgentApi:
     return _agent
 
 
+def agent_dropped_research(text: str) -> bool:
+    """The agent's final step sometimes refuses to relay the research it got (2 in 10 runs on
+    2026-12-12). Its refusals talk about the research step and carry no Recommendation."""
+    t = text.lower()
+    return "recommendation" not in t and ("research step" in t or "empty result" in t)
+
+
 def chain(preferred: str) -> list[str]:
     avail = available()
     start = ORDER.index(preferred) if preferred in ORDER else 0
@@ -134,12 +141,16 @@ def message(req: MsgReq):
             if mode == "org":
                 s["seq"] += 1
                 text = agent().send(s["org_session"], s["seq"], req.text)
+                if agent_dropped_research(text):
+                    raise RuntimeError("agent did not relay the research")
                 out = {"mode": "org", "text": text, "sources": [],
                        "constraint": (playbook.match(req.text, playbook.load()["constraints"]) or {}).get("key")}
             elif mode == "cli":
                 if not s["cli_session"]:
                     s["cli_session"] = cli().start()["session_id"]
                 text = cli().send(s["cli_session"], req.text)
+                if agent_dropped_research(text):
+                    raise RuntimeError("agent did not relay the research")
                 out = {"mode": "cli", "text": text, "sources": [],
                        "constraint": (playbook.match(req.text, playbook.load()["constraints"]) or {}).get("key")}
             elif mode == "apex":

@@ -95,6 +95,8 @@ def test_metadata_descriptions_fit_salesforce_limits():
     import re
     from pathlib import Path
     for p in Path("force-app").rglob("*-meta.xml"):
+        if "aiAgentDefinitionVersions" in p.parts or "aiAgents" in p.parts:
+            continue  # retrieved by sf agent publish, not ours
         for d in re.findall(r"<description>(.*?)</description>", p.read_text(), re.S):
             assert len(html.unescape(d)) <= 255, (p, len(d))
 
