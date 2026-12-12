@@ -97,6 +97,12 @@
           font-weight: 600; cursor: pointer; font-family: inherit; }
   .chips.compact { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
   .chips.compact .chip { font-size: 12px; padding: 5px 10px; white-space: nowrap; }
+  .exhead { font-size: 13px; font-weight: 700; margin: 0 0 8px; }
+  .ex { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--soft); border-radius: 10px;
+        padding: 8px 10px; margin: 0 0 6px; font: inherit; font-size: 13px; line-height: 1.35; color: inherit; cursor: pointer; }
+  .ex:hover { border-color: var(--red); }
+  .ex em { display: inline-block; margin-left: 6px; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+           text-transform: uppercase; color: var(--red); }
   .chip:hover { background: var(--red); color: var(--white); }
   .compose { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--white); }
   .compose textarea { flex: 1; resize: none; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px;
@@ -221,7 +227,7 @@ function setMode(m) {
 async function startSession() {
   if (state.session) fetch(`/api/session/${state.session}`, { method: "DELETE" });
   $("log").innerHTML = "";
-  $("chips").classList.remove("compact");
+  $("chips").classList.add("compact");   // the example list carries the asks; chips stay one row
   const body = state.wanted ? { mode: state.wanted } : {};
   const r = await fetch("/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
   state.session = r.session_id;
@@ -229,7 +235,23 @@ async function startSession() {
   $("notice").style.display = r.notice ? "block" : "none";
   $("notice").textContent = r.notice || "";
   row("bot", esc(r.greeting));
+  row("bot", examplesHtml());
+  $("log").querySelectorAll(".ex").forEach(b => b.onclick = () => ask(b.dataset.q));
   renderChips();
+}
+
+// Example asks shown under the greeting. The first three match the preloaded constraints;
+// the last two have no playbook entry, so Jack reasons from the baseline and live research.
+const EXAMPLES = [
+  { q: "Ratings has to move to its own Salesforce org and share no data with the other divisions. How should the architecture adapt?", tag: "Prepared" },
+  { q: "We can't use Snowflake any more. What replaces zero copy for subscription entitlements?", tag: "Prepared" },
+  { q: "Legal says only Claude can be used, no GPT. What changes in the model layer?", tag: "Prepared" },
+  { q: "Informatica MDM slips six months. What does Phase 1 launch with instead?", tag: "Live research" },
+  { q: "The chat greeting must be personalized in under 500 ms. Does real-time recognition still work?", tag: "Live research" },
+];
+function examplesHtml() {
+  return `<div class="exhead">Try one of these, or type your own change:</div>` +
+    EXAMPLES.map(e => `<button class="ex" data-q="${esc(e.q)}"><span>${esc(e.q)}</span><em>${e.tag}</em></button>`).join("");
 }
 
 function renderChips() {
