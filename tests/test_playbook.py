@@ -87,3 +87,13 @@ def test_no_secrets_in_repo():
     for p in ROOT.rglob("*"):
         if p.is_file() and ".git" not in p.parts and p.suffix in {".py", ".cls", ".xml", ".yaml", ".md", ".html", ".json", ".sh", ".example"}:
             assert not re.search(r"sk-ant-[A-Za-z0-9]", p.read_text(errors="ignore")), p
+
+
+def test_metadata_descriptions_fit_salesforce_limits():
+    """A description over 255 characters fails the whole deploy (seen 2026-12-12)."""
+    import html
+    import re
+    from pathlib import Path
+    for p in Path("force-app").rglob("*-meta.xml"):
+        for d in re.findall(r"<description>(.*?)</description>", p.read_text(), re.S):
+            assert len(html.unescape(d)) <= 255, (p, len(d))
