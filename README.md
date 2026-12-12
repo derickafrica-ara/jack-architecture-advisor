@@ -117,7 +117,7 @@ In plain terms:
 4. The Apex action matches the question to a prepared constraint, if one fits, and builds the prompt from the playbook.
 5. The callout goes through the `Anthropic_API` Named Credential, which adds your key from the External Credential. The key is never in Apex, a prompt or a log.
 6. Claude searches public sources, keeps or corrects the prepared position, and answers in the fixed format with every claim tagged.
-7. If the callout fails, the action returns the prepared answer and says so. If the org can't run agents (for example the Agent API or publish fails in a Developer Edition org), the proxy calls the same Apex service through the `jack/advise` REST endpoint, so Salesforce and Claude still answer. If the org is down, the proxy calls Claude directly; if the network is down, it answers from the playbook.
+7. If the callout fails, the action returns the prepared answer and says so. If the agent can't run (for example the agent user is missing a permission set), the proxy calls the same Apex service through the `jack/advise` REST endpoint, so Salesforce and Claude still answer. If the org is down, the proxy calls Claude directly; if the network is down, it answers from the playbook.
 
 The full write-up is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -144,6 +144,7 @@ sf org login web --alias trustgate     # log in as the admin (your signup userna
 make org-deploy                        # Apex, playbook, settings, credentials, permission set
 make org-key                           # paste your Anthropic key; input hidden, never written to disk
 make org-check                         # one live Claude call from Apex: expect mode=CLAUDE
+make org-agent-user                    # agent user gets Jack Advisor Agent + Agentforce Service Agent User
 make org-agent                         # validate and publish the agent (or deploy it for a Builder publish)
 ```
 

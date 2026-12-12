@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Prepare the agent user Jack runs as, then write its username into the .agent file (locally).
+#   make org-agent-user [AGENT_USER=name@example.com] [ORG=trustgate]
+# Gives the user two permission sets:
+#   * Jack Advisor Agent: run the research action and use the Anthropic key principal.
+#   * Agentforce Service Agent User: without it, Commit Version, Preview and the Agent API fail
+#     with "Something went wrong" (seen in the Developer Edition org on 2026-12-12).
+set -euo pipefail
+ORG="${ORG:-trustgate}"
+AGENT_FILE="force-app/main/default/aiAuthoringBundles/Jack_Architecture_Advisor/Jack_Architecture_Advisor.agent"
+
+q() { sf data query --target-org "$ORG" --json --query "$1"; }
+field() { python3 -c "import json,sys; r=json.load(sys.stdin)['result']['records']; print(r[0]['$1'] if r else '')"; }
+
+USER_NAME="${AGENT_USER:-}"
+if [ -z "$USER_NAME" ]; then
+  USER_NAME="$(q "SELECT Username FROM User WHERE Profile.Name = 'Einstein Agent User' AND IsActive = true ORDER BY CreatedDate DESC LIMIT 1" | field Username)"
+fi
+if [ -z "$USER_NAME" ]; then
+  echo "No active Einstein Agent user found. Create one in Setup > Users (profile Einstein Agent User), or pass AGENT_USER=..." >&2
+  exit 1
+fi
+echo "Agent user: $USER_NAME"
+
+# Look the Agentforce permission set up by its label, so we don't depend on its API name.
+SVC_PS="$(q "SELECT Name FROM PermissionSet WHERE Label = 'Agentforce Service Agent User' LIMIT 1" | field Name)"
+if [ -z "$SVC_PS" ]; then
+  echo "Permission set 'Agentforce Service Agent User' not found. Is Agentforce enabled in Setup?" >&2
+  exit 1
+fi
+
+for ps in Jack_Advisor_Agent "$SVC_PS"; do
+  out="$(sf org assign permset --name "$ps" --target-org "$ORG" --on-behalf-of "$USER_NAME" 2>&1)" || true
+  if echo "$out" | grep -qiE "success|duplicate|already"; then echo "  $ps: assigned"; else echo "$out" >&2; exit 1; fi
+done
+
+if grep -q UPDATE_WITH_YOUR_DEFAULT_AGENT_USER "$AGENT_FILE"; then
+  sed -i.bak "s/UPDATE_WITH_YOUR_DEFAULT_AGENT_USER/$USER_NAME/" "$AGENT_FILE" && rm -f "$AGENT_FILE.bak"
+  echo "  default_agent_user set in $AGENT_FILE (local change; don't commit it)"
+fi

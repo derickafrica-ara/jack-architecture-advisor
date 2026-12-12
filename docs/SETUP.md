@@ -38,8 +38,10 @@ make org-check     # expect: JACK mode=CLAUDE model=claude-opus-5-5 constraint=N
 
 ## 3. Publish the agent
 
-1. Find the Einstein Agent user: Setup > Users, profile *Einstein Agent User* (one-buyer-trust-gate's `make org-up` may have created `trustgate.agent.…`). Assign it the **Jack Advisor Agent** permission set.
-2. Put its username in `default_agent_user` in `force-app/main/default/aiAuthoringBundles/Jack_Architecture_Advisor/Jack_Architecture_Advisor.agent` (don't commit it).
+1. Run `make org-agent-user`. It finds the newest active Einstein Agent user (or takes `AGENT_USER=...`), assigns it **Jack Advisor Agent** and **Agentforce Service Agent User**, and writes its username into `default_agent_user` in the `.agent` file (a local change; don't commit it).
+   * By hand: Setup > Users, profile *Einstein Agent User*; assign both permission sets; paste the username into the `.agent` file.
+   * **Agentforce Service Agent User is required.** Without it, Commit Version, Preview and the Agent API fail with "Something went wrong". This is what broke the trust-gate agent in the same org on 2026-12-12.
+2. Then `make org-agent`.
 3. `make org-agent`. It validates, then publishes; if the CLI publish returns 404 (as it did in your org for the Platts agent), it deploys the bundle as metadata instead.
 4. In Setup > **Agentforce Agents**, open **Jack, Architecture Advisor**, then **Publish** and **Activate**. Try it in the Builder preview: "What if Snowflake is removed?"
 
@@ -59,7 +61,7 @@ make run            # http://localhost:8010
 
 The mode pill in the chat header says **Agentforce + Claude** when the org path is live. Click it to cycle through the backup paths.
 
-If the agent can't run in your org (Agent API, Commit Version, Preview or publish fail with "Something went wrong"), leave `SF_AGENT_ID` unset and run `make run MODE=apex`. The page then calls `POST /services/apexrest/jack/advise` with the same client credentials token. The External Client App's **Run As** user needs the **Jack Advisor Agent** permission set (class access to `JackAdvisorRest` and principal access to the key). Check it with:
+If the agent still can't run after `make org-agent-user` (Agent API, Commit Version, Preview or publish fail), leave `SF_AGENT_ID` unset and run `make run MODE=apex`. The page then calls `POST /services/apexrest/jack/advise` with the same client credentials token. The External Client App's **Run As** user needs the **Jack Advisor Agent** permission set (class access to `JackAdvisorRest` and principal access to the key). Check it with:
 
 ```bash
 sf api request rest /services/apexrest/jack/advise --method POST --body '{"question":"What if Snowflake is removed?"}' -o trustgate
@@ -78,6 +80,7 @@ sf api request rest /services/apexrest/jack/advise --method POST --body '{"quest
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
+| Commit Version, Preview or the Agent API say "Something went wrong" | Agent user lacks **Agentforce Service Agent User** | `make org-agent-user` |
 | `org-check` shows `401` | Key missing or wrong on the principal | Rerun `make org-key` |
 | `org-check` shows `We couldn't access the credential(s)` | Permission set lacks principal access | Step 2, item 4 |
 | Header sent literally as `{!$Credential...}` | Named Credential lost "Allow formulas in HTTP header" | Redeploy with `make org-deploy` |

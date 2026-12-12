@@ -1,4 +1,4 @@
-.PHONY: setup run run-offline test check playbook org-deploy org-key org-agent org-check org-test
+.PHONY: setup run run-offline test check playbook org-deploy org-key org-agent-user org-agent org-check org-test
 
 PY ?= python3
 ORG ?= trustgate
@@ -41,9 +41,12 @@ org-deploy:       ## deploy Apex, playbook, settings, credentials, permset to $(
 org-key:          ## store your Anthropic key on the External Credential (hidden input, never on disk)
 	ORG=$(ORG) bash scripts/org_key.sh
 
+org-agent-user:   ## give the agent user both permission sets and set default_agent_user (AGENT_USER=... optional)
+	ORG=$(ORG) AGENT_USER=$(AGENT_USER) bash scripts/org_agent_user.sh
+
 org-agent:        ## validate the agent, then deploy it as metadata (publish + activate in Agentforce Builder)
 	@grep -q UPDATE_WITH_YOUR_DEFAULT_AGENT_USER force-app/main/default/aiAuthoringBundles/Jack_Architecture_Advisor/Jack_Architecture_Advisor.agent && \
-	  echo "Set default_agent_user in the .agent file first (the Einstein Agent user's username)." && exit 1 || true
+	  echo "Run make org-agent-user first (sets default_agent_user and the agent permission sets)." && exit 1 || true
 	sf agent validate authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG)
 	sf agent publish authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG) || \
 	  sf project deploy start --target-org $(ORG) --wait 20 --source-dir force-app/main/default/aiAuthoringBundles
