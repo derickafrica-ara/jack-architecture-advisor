@@ -102,7 +102,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family
 </div>
 
 <script>
-const D=[6.0, 6.0, 10.0, 9.0, 7.5, 9.0, 5.5]; // seconds per scene; retime to the voiceover
+const D=[5.9, 6.1, 10.3, 8.5, 7.8, 8.4, 6.6]; // seconds per scene, timed to the voiceover pauses (52.6 s VO)
 const S=[]; let acc=0; for(const d of D){S.push(acc); acc+=d;} const TOTAL=acc;
 const $=id=>document.getElementById(id);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

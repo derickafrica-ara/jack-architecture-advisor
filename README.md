@@ -27,7 +27,7 @@ Jack gives every answer the same seven parts:
 
 Watch the 53-second overview:
 
-[![Jack overview video](docs/media/overview-poster.png)](docs/media/overview-silent.mp4)
+[![Jack overview video](docs/media/overview-poster.png)](docs/media/overview.mp4)
 
 ## Who it's for
 
@@ -175,4 +175,4 @@ Then create an External Client App for the Agent API, export four `SF_` variable
 * [docs/SETUP.md](docs/SETUP.md): Developer Edition setup, the key, the agent, the Agent API
 * [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md): the 10-minute changed-constraint round, beat by beat
 * [docs/AI_USAGE.md](docs/AI_USAGE.md): where AI helped build this, and what was checked
-* [media/overview/voiceover-script.txt](media/overview/voiceover-script.txt): the ElevenLabs script for the overview video
+* [media/overview/voiceover-script.txt](media/overview/voiceover-script.txt): the ElevenLabs script for the overview video (voice: Charlie - Deep, Confident, Energetic)
