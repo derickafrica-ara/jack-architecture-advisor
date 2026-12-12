@@ -136,7 +136,8 @@ public with sharing class JackAdvisorService {
     @TestVisible
     static void parse(Map<String, Object> body, Answer a) {
         List<String> text = new List<String>();
-        Map<String, String> sources = new Map<String, String>();
+        Map<String, String> sources = new Map<String, String>();   // cited by the answer
+        Map<String, String> searched = new Map<String, String>();  // returned by search, maybe not cited
         for (Object o : (List<Object>) body.get('content')) {
             Map<String, Object> block = (Map<String, Object>) o;
             String blockType = (String) block.get('type');
@@ -154,13 +155,20 @@ public with sharing class JackAdvisorService {
             } else if (blockType == 'web_search_tool_result' && block.get('content') instanceof List<Object>) {
                 for (Object r : (List<Object>) block.get('content')) {
                     Map<String, Object> rm = (Map<String, Object>) r;
-                    if (rm.get('url') != null && !sources.containsKey((String) rm.get('url'))) {
-                        sources.put((String) rm.get('url'), (String) rm.get('title'));
+                    if (rm.get('url') != null && !searched.containsKey((String) rm.get('url'))) {
+                        searched.put((String) rm.get('url'), (String) rm.get('title'));
                     }
                 }
             }
         }
         a.text = String.join(text, '').trim();
+        // List only what the answer cites; fall back to the top search results if nothing was cited.
+        if (sources.isEmpty()) {
+            for (String url : searched.keySet()) {
+                if (sources.size() == 3) { break; }
+                sources.put(url, searched.get(url));
+            }
+        }
         List<String> lines = new List<String>();
         for (String url : sources.keySet()) {
             if (lines.size() == 6) { break; }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CspTrustedSite xmlns="http://soap.sforce.com/2006/04/metadata">
     <context>All</context>
-    <description>Jack primary source (claude.com). Lets Agentforce show source links from playbook/sources.yaml.</description>
+    <description>Jack source link host. Generated from playbook/sources.yaml.</description>
     <endpointUrl>https://claude.com</endpointUrl>
     <isActive>true</isActive>
     <isApplicableToConnectSrc>false</isApplicableToConnectSrc>

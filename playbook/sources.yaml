@@ -13,3 +13,32 @@ allowed_domains:
   - claude.com
   - spglobal.com          # S&P Global, including investor relations
   - sec.gov               # filings and Rule 17g-5
+
+# Hosts Agentforce must trust to show source links (Setup > Trusted URLs). Wildcards alone
+# didn't stop links being redacted, so the hosts search results use most are listed exactly.
+trusted_hosts:
+  - www.salesforce.com
+  - help.salesforce.com
+  - developer.salesforce.com
+  - trailhead.salesforce.com
+  - architect.salesforce.com
+  - admin.salesforce.com
+  - engineering.salesforce.com
+  - investor.salesforce.com
+  - docs.mulesoft.com
+  - www.mulesoft.com
+  - docs.informatica.com
+  - www.informatica.com
+  - docs.snowflake.com
+  - www.snowflake.com
+  - docs.databricks.com
+  - www.databricks.com
+  - www.anthropic.com
+  - docs.anthropic.com
+  - docs.claude.com
+  - platform.claude.com
+  - www.spglobal.com
+  - investor.spglobal.com
+  - www.sec.gov
+  - slack.com
+  - www.tableau.com

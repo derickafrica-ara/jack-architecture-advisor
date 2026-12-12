@@ -87,7 +87,7 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
         return {"mode": "direct", "constraint": entry and entry["key"],
                 "text": "I can't help with that one. Ask me how the architecture should adapt to a change.",
                 "sources": []}
-    text, sources = [], {}
+    text, sources, searched = [], {}, {}
     for block in resp.content:
         if block.type == "text":
             text.append(block.text)
@@ -97,6 +97,8 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
                     sources[url] = getattr(c, "title", None) or url
         elif block.type == "web_search_tool_result" and isinstance(block.content, list):
             for r in block.content:
-                sources.setdefault(r.url, r.title or r.url)
+                searched.setdefault(r.url, r.title or r.url)
+    if not sources:  # list only what the answer cites; else the top search results
+        sources = dict(list(searched.items())[:3])
     return {"mode": "direct", "constraint": entry and entry["key"], "text": "".join(text).strip(),
             "sources": [{"url": u, "title": t} for u, t in list(sources.items())[:6]]}
