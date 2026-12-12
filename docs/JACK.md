@@ -30,7 +30,9 @@ Exit criterion touched: names a gate from HANDOFF.md in one-buyer-trust-gate.
 
 The format lives in one file, [`playbook/system_prompt.md`](../playbook/system_prompt.md), and the offline renderer in Python and Apex produces the same headings.
 
-## The three preloaded constraints
+## The preloaded constraints
+
+Three were chosen for the panel. Five more are the rehearsed changes from the plan doc (a division is divested, EU data residency, budget cut in half, a division refuses to share, traffic grows tenfold); a Databricks question lands on `NO_SNOWFLAKE`.
 
 | Key | Constraint | Jack's prepared position (one line) |
 | --- | --- | --- |

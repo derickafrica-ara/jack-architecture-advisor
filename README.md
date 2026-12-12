@@ -51,7 +51,7 @@ git clone https://github.com/derickafrica-ara/jack-architecture-advisor && cd ja
 make run-offline      # creates .venv, installs, serves http://localhost:8010
 ```
 
-Open **http://localhost:8010**, click Jack's bubble or one of the three constraint cards. Keyboard: `J` opens the chat, `W` widens it, `R` starts over, `Esc` closes. Click the mode pill in the chat header to switch paths.
+Open **http://localhost:8010**, click Jack's bubble or one of the constraint cards. Keyboard: `J` opens the chat, `W` widens it, `R` starts over, `Esc` closes. Click the mode pill in the chat header to switch paths.
 
 | Prepared constraint | Jack's position in one line |
 | --- | --- |
@@ -69,11 +69,11 @@ Ask anything else and Jack reasons from the baseline architecture instead (live 
 
 | Piece | What it does |
 | --- | --- |
-| `playbook/` | The source of Jack's knowledge: `baseline.yaml` (the architecture, trust boundaries, ADRs and exit criteria), `constraints.yaml` (three prepared constraints, every claim tagged and sourced) and `system_prompt.md` (the answer format). |
+| `playbook/` | The source of Jack's knowledge: `baseline.yaml` (the architecture, trust boundaries, ADRs and exit criteria), `constraints.yaml` (eight prepared constraints: the three chosen for the panel plus five rehearsed changes from the plan, every claim tagged) and `system_prompt.md` (the answer format). |
 | `force-app/` | The Salesforce side: the `Research with Claude` Apex action and its tests, the playbook as a static resource, the model settings as Custom Metadata, the `Anthropic_API` Named and External Credentials, a least-privilege permission set, and the agent (`Jack_Architecture_Advisor`, Agent Script). |
 | `web/` | The chat page: launcher bubble, teaser, quick replies, tag chips, sources. Jack's avatar is Derick's own photo. |
 | `server/` + `jack/` | A small FastAPI proxy that keeps secrets out of the browser and picks the path: Salesforce Agent API, Apex REST (if the org can't run agents), Claude direct, or offline. |
-| `tests/` | 21 tests: every claim tagged, every Fact sourced, the matcher, the offline format, the server's fallback, Python and Apex in step, no keys in the repo. |
+| `tests/` | 35 tests: every claim tagged, every Fact sourced, the matcher, the offline format, the server's fallback, Python and Apex in step, no keys in the repo. |
 | `scripts/` | `org_key.sh` stores your Anthropic key in the org with hidden input; `build_playbook.py` regenerates the static resource; the Apex reserved-word check from the trust-gate repo. |
 | `media/` | Sources for the diagram, the hero and the overview video, plus the voiceover script. |
 | `docs/` | The agent card, the architecture, setup, the 10-minute run of show, and how AI was used. |
@@ -131,7 +131,7 @@ The full write-up is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Do the org and the laptop pick the same constraint and send the same prompt? | Python and Apex share one static resource; tests pin the matcher rule and the prompt shape in both | Enforced in CI |
 | Does the key stay out of code? | The Apex test fails if Apex sets `x-api-key`; a test scans the repo for key patterns | Enforced in CI |
 | What if Claude can't be reached? | Apex test with a 401 from the mocked callout; server test with no org configured | The prepared answer comes back, labeled as prepared |
-| Will the Apex compile in a real org? | Every class parsed with the Apex parser; reserved-word check (it caught `type`) | Parses clean. Org compile still to run. |
+| Will the Apex compile in a real org? | Every class parsed with the Apex parser; reserved-word check (it caught `type`) | Parses clean, and deployed and running in a live Developer Edition org since 2026-12-12 (agent v8). |
 
 ---
 
@@ -162,9 +162,9 @@ Then `make run`: the chat page talks to the published agent through your `sf` lo
 
 ## What's real and what's still to verify
 
-| Real and runnable | To verify on first deploy | Assumption |
+| Real and runnable | Measured in a live org, 2026-12-12 | Still an assumption |
 | --- | --- | --- |
-| The playbook and its rules, the chat page, the proxy and its four paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | Apex compile and tests in the org; the Named Credential header formula; `sf agent validate` on the `.agent` file; an Agent API session against the published agent; the time a live Claude call with web search takes | Agentforce's action timeout leaves room for a Claude call with up to three searches; the agent's own reasoning on Claude Sonnet 5.5 (`model_config`) is accepted by your org; web search limited to primary-source domains (`playbook/sources.yaml`) still finds enough |
+| The playbook and its rules, the chat page, the proxy and its paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | The published agent (v8) answered 12 of 12 test asks with a researched Recommendation and sources, in about 20 seconds each. In 2 of 12 the agent's last step refused to relay the research; the page caught it and answered through Apex REST in about 32 seconds. Details in [docs/RUN_OF_SHOW.md](docs/RUN_OF_SHOW.md). | Answer quality on a constraint that is not one of the three prepared ones; that web search limited to primary-source domains (`playbook/sources.yaml`) always finds enough |
 
 ---
 

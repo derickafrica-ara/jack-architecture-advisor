@@ -104,7 +104,7 @@ constraints:
     stays:
       - text: The Trust Gate and projection sit below the model, so no model sees more than the allowlist (ADR 0005, one gate, any model).
         tag: Synthetic
-      - text: The Einstein Trust Layer still applies masking, zero data retention and audit to every model call.
+      - text: The Einstein Trust Layer still applies zero data retention, an in-boundary model, guardrails and audit to every agent call. It does not mask PII for agents, which is why the allowlist does that job.
         tag: Fact
         source: https://developer.salesforce.com/docs/ai/agentforce/guide/models-api.html
       - text: Piper's own model is Qualified's choice and stays out of scope; whether GPT-Live voice is used on Piper must be confirmed with Qualified.
@@ -118,3 +118,163 @@ constraints:
       - text: Claudeforce (Salesforce and Anthropic) was announced on August 26, 2026.
         tag: Fact
         source: https://www.salesforce.com/news/press-releases/2026/08/26/salesforce-and-anthropic-announce-claudeforce/
+
+  - key: DIVISION_DIVESTED
+    title: A division is divested
+    keywords: [divest, divested, divestiture, spin off, spin-off, spun off, sold off, carve out, carve-out, sells a division, division is sold]
+    analogy: >-
+      One of four shops in the arcade is sold. It takes its own till and its own customer book with
+      it. The arcade's shared visitor list has to forget what it learned inside that shop.
+    recommendation: >-
+      Detach the division's companion org and data space, delete its person-level links from the
+      unified profile, update the MDM hierarchy, and re-baseline the gates on the three that remain.
+    changes:
+      - text: The division's companion org and data space are detached from the Data 360 home org, and its data streams are removed.
+        tag: Assumption
+      - text: Identity resolution is re-run without the division's contacts, so unified profiles lose those source records.
+        tag: Synthetic
+      - text: The Trust Gate policy drops the division from the allowlist, and the leakage set gains cases that ask for the departed division's history.
+        tag: Synthetic
+      - text: MDM moves the division's legal entities out of the parent hierarchy on the legal close date.
+        tag: Assumption
+    stays:
+      - text: The Trust Gate, the ambiguity guard and the other divisions' orgs, data spaces and Piper agents are unchanged.
+        tag: Synthetic
+      - text: One data space per division is what makes the detach clean; no shared table has to be split.
+        tag: Synthetic
+    tradeoff: >-
+      A smaller recognition surface and a one-off clean-up, in exchange for a separation that can be
+      proven to the buyer's lawyers.
+    new_risk: "History from the divested division lingers in unified profiles or agent memory. Mitigation: a deletion job with a signed-off record count, and leakage prompts that ask for it."
+    exit_criterion: Person match recall (>= 85%) is re-baselined on the remaining divisions; Leakage gains divested-division prompts.
+    facts:
+      - text: Contract terms for transition services (how long the seller keeps serving the buyer's systems) are deal-specific and must be confirmed.
+        tag: Assumption
+
+  - key: EU_RESIDENCY
+    title: EU data residency is required
+    keywords: [eu, europe, european, residency, data residency, gdpr, sovereignty, sovereign, in region, in-region, stay in europe, schrems]
+    analogy: >-
+      EU customer files must stay in the Frankfurt office. The New York office can phone and ask
+      "is this a known customer?", and gets a yes or no. The file itself never leaves the room.
+    recommendation: >-
+      Run a second Data 360 home org in an EU region for EU buyers, keep identity resolution and
+      grounding inside that region, and share only consented, field-limited signals across regions.
+    changes:
+      - text: A second Data 360 home org in an EU region holds EU visitors' profiles; EU division data streams land there.
+        tag: Assumption
+      - text: The Trust Gate adds a region check before the confidence check; a cross-region lookup returns account-level signals only.
+        tag: Synthetic
+      - text: The agent's model must run in region as well, so model selection is limited to models Salesforce hosts in the EU.
+        tag: Assumption
+      - text: MDM needs a residency flag on the party, so the right home org is chosen before any lookup.
+        tag: Synthetic
+    stays:
+      - text: The allowlist projection, the ambiguity guard and the exit criteria are the same in both regions; one policy file, deployed twice.
+        tag: Synthetic
+      - text: Zero-copy federation still reads entitlements in place, as long as the warehouse region matches.
+        tag: Assumption
+    tradeoff: >-
+      Two home orgs to run and no person-level recognition across the Atlantic, in exchange for a
+      residency position that does not depend on transfer mechanisms.
+    new_risk: "A buyer who works in both regions is recognized in one and a stranger in the other. Mitigation: say so in the outcome targets, and use account-level context."
+    exit_criterion: Person match recall (>= 85%) is measured per region; Grounding latency (p95 < 2 s) is re-tested in the EU region.
+    facts:
+      - text: Which Data 360 features and models are available in each EU region must be confirmed with Salesforce for the contract's start date.
+        tag: Assumption
+
+  - key: BUDGET_HALVED
+    title: The budget is cut in half
+    keywords: [budget, half the budget, budget cut, cut in half, halved, cheaper, less money, cost cut, reduce cost]
+    analogy: >-
+      We cannot afford a concierge at every door. So we keep the guest book accurate and hand each
+      salesperson a briefing note before the call. The welcome is less instant. The note is still right.
+    recommendation: >-
+      Keep identity and the Trust Gate, drop real-time personalization in chat, and ship an
+      asynchronous brief to the account executive after each qualified conversation.
+    changes:
+      - text: Real-time grounding in the chat is cut; Piper runs generic qualification on every site.
+        tag: Synthetic
+      - text: An Agentforce brief is written to the lead after the conversation and posted to the owning AE in Slack.
+        tag: Synthetic
+      - text: Phase 1 covers Ratings and Market Intelligence only, with no Phase 2 commitment.
+        tag: Synthetic
+      - text: Zero-copy entitlement lookups move from per-chat to per-brief, which cuts federation queries.
+        tag: Assumption
+    stays:
+      - text: Identity resolution, MDM parent gating and the ambiguity guard stay, because every later phase depends on them.
+        tag: Synthetic
+      - text: The allowlist projection still decides what a brief may contain.
+        tag: Synthetic
+    tradeoff: >-
+      The buyer no longer feels recognized on the site, in exchange for the same routing and context
+      reaching the human who takes the call.
+    new_risk: "The value becomes harder to see, because nothing changes on the website. Mitigation: measure meeting-to-opportunity conversion for briefed versus unbriefed calls."
+    exit_criterion: Grounding latency (p95 < 2 s) no longer gates go-live; Freshness becomes the gate that matters, because the brief must arrive before the meeting.
+    facts:
+      - text: The split of cost between Data 360 credits, Agentforce usage and delivery effort is not public and must be priced with the account team.
+        tag: Assumption
+
+  - key: DIVISION_REFUSES
+    title: A division refuses to share its data
+    keywords: [refuses, refuse, won't share, will not share, opts out, opt out, declines, does not want to share, doesn't want to share, no consent, division says no, holdout]
+    analogy: >-
+      One shop will not share its customer book. The arcade can still say "this visitor works for a
+      company we all know", because the company register is kept by head office, not by the shop.
+    recommendation: >-
+      Do not force it. Keep that division at account level through MDM, run person-level recognition
+      across the divisions that agree, and revise the outcome targets down.
+    changes:
+      - text: The division's data space keeps its data; nothing from it is mapped into the enterprise data space.
+        tag: Synthetic
+      - text: The identity ruleset excludes its contacts, so its Piper recognizes nobody from other sites and other sites see none of its conversations.
+        tag: Synthetic
+      - text: The CRO's pipeline target is restated for the participating divisions only.
+        tag: Synthetic
+    stays:
+      - text: MDM still masters the legal entity for all four, so every site can greet a known account.
+        tag: Assumption
+      - text: The Trust Gate and exit criteria are unchanged for the divisions that share.
+        tag: Synthetic
+      - text: The division can join later by adding its fields to the allowlist; no rebuild is needed.
+        tag: Synthetic
+    tradeoff: >-
+      Less cross-sell reach now, in exchange for a rollout that a division head cannot veto and can
+      later choose to join.
+    new_risk: "A two-speed experience confuses buyers who use both kinds of site. Mitigation: the generic fallback is the same everywhere, so nobody is greeted wrongly."
+    exit_criterion: Person match recall (>= 85%) is re-baselined on the sharing divisions; precision and Leakage are unchanged.
+    facts:
+      - text: Whether a division head can opt out is a governance decision for the CDO and CRO, not a technical one.
+        tag: Assumption
+
+  - key: TRAFFIC_10X
+    title: Traffic grows tenfold
+    keywords: [10x, ten times, tenfold, traffic, traffic grows, peak load, spike, concurrent, throughput, surge]
+    analogy: >-
+      The lunch rush is ten times bigger. The kitchen stops cooking each plate from scratch and
+      plates the popular dishes ahead. The menu and the hygiene rules do not change.
+    recommendation: >-
+      Pre-compute the buyer context as a Calculated Insight, cache it on the lead with its age, and
+      re-price zero-copy federation, because per-chat warehouse queries are what grows fastest.
+    changes:
+      - text: Buyer context is pre-computed on a schedule and read from a cached field, so the chat path makes one lookup, not four.
+        tag: Synthetic
+      - text: Entitlement lookups are batched or accelerated, since each federated query costs warehouse compute.
+        tag: Assumption
+      - text: MuleSoft rate limits and the 800 ms hop timeout are re-tested at the new peak.
+        tag: Synthetic
+      - text: Agentforce and Data 360 consumption is re-forecast with the account team.
+        tag: Assumption
+    stays:
+      - text: The gate already checks profile age, so cached context past 180 minutes falls back to generic with no new logic.
+        tag: Synthetic
+      - text: The allowlist projection and the ambiguity guard run on the cached context exactly as before.
+        tag: Synthetic
+    tradeoff: >-
+      Slightly older context in each chat, in exchange for flat latency and a cost that grows with
+      buyers, not with messages.
+    new_risk: "A cache serves a profile that was just un-merged. Mitigation: the guard's verdict is cached with the context and both expire together."
+    exit_criterion: Grounding latency (p95 < 2 s) is re-tested at ten times peak; Freshness is re-agreed for cached context.
+    facts:
+      - text: Platform limits at that volume (concurrent agent sessions, query limits) must be confirmed for the customer's edition and contract.
+        tag: Assumption

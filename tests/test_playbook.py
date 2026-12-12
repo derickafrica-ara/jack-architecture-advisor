@@ -17,7 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
     ("The data platform is Databricks, not Snowflake", "NO_SNOWFLAKE"),
     ("Compliance says Claude only, no GPT.", "CLAUDE_ONLY"),
     ("Can we only use Claude for every agent?", "CLAUDE_ONLY"),
-    ("What if the budget is cut in half?", None),
+    ("What if the budget is cut in half?", "BUDGET_HALVED"),
+    ("Another division is divested next year", "DIVISION_DIVESTED"),
+    ("EU data residency is now required", "EU_RESIDENCY"),
+    ("Market Intelligence refuses to share its data", "DIVISION_REFUSES"),
+    ("Traffic grows tenfold after launch", "TRAFFIC_10X"),
+    ("What if the CEO wants it in two weeks?", None),
 ])
 def test_match(question, key):
     m = playbook.match(question, PB["constraints"])
@@ -65,7 +70,7 @@ def test_offline_answer_has_the_fixed_format():
 
 
 def test_offline_unknown_constraint_is_honest():
-    a = advisor.offline_answer("Budget cut in half")
+    a = advisor.offline_answer("The CEO wants it in two weeks")
     assert a["constraint"] is None and "offline" in a["text"].lower()
 
 
