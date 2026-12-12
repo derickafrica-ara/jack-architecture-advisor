@@ -36,8 +36,11 @@ org-deploy:       ## deploy Apex, playbook, settings, credentials, permset to $(
 	  --source-dir force-app/main/default/externalCredentials \
 	  --source-dir force-app/main/default/namedCredentials \
 	  --source-dir force-app/main/default/permissionsets
-	@sf project deploy start --target-org $(ORG) --wait 10 --source-dir force-app/main/default/cspTrustedSites >/dev/null 2>&1 \
-	  && echo "Trusted URLs for source links deployed" || echo "Trusted URLs not deployed; run make org-trusted-urls to see why (links may show as redacted)"
+	@for try in 1 2 3; do \
+	  sf project deploy start --target-org $(ORG) --wait 10 --source-dir force-app/main/default/cspTrustedSites >/dev/null 2>&1 \
+	    && { echo "Trusted URLs for source links deployed"; break; }; \
+	  [ $$try = 3 ] && echo "Trusted URLs not deployed; run make org-trusted-urls to see why (links may show as redacted)" || sleep 20; \
+	done
 	@sf org assign permset --name Jack_Advisor_Agent --target-org $(ORG) >/dev/null 2>&1 \
 	  && echo "Jack_Advisor_Agent assigned to you" || echo "Jack_Advisor_Agent already assigned to you"
 

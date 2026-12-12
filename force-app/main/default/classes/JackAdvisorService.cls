@@ -141,6 +141,9 @@ public with sharing class JackAdvisorService {
         for (Object o : (List<Object>) body.get('content')) {
             Map<String, Object> block = (Map<String, Object>) o;
             String blockType = (String) block.get('type');
+            if (blockType == 'server_tool_use' || blockType == 'web_search_tool_result') {
+                text.clear(); // text before a search is Claude's working note, not the answer
+            }
             if (blockType == 'text') {
                 text.add((String) block.get('text'));
                 Object cites = block.get('citations');
@@ -162,6 +165,9 @@ public with sharing class JackAdvisorService {
             }
         }
         a.text = String.join(text, '').trim();
+        // Safety net: the answer format starts at "Recommendation".
+        Integer start = a.text.indexOf('Recommendation');
+        if (start > 0) { a.text = a.text.substring(start); }
         // List only what the answer cites; fall back to the top search results if nothing was cited.
         if (sources.isEmpty()) {
             for (String url : searched.keySet()) {

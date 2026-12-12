@@ -73,6 +73,27 @@ private class JackAdvisorServiceTest {
     }
 
     @IsTest
+    static void dropsWorkingNotesBeforeSearch() {
+        Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(
+            '{"stop_reason":"end_turn","content":['
+            + '{"type":"text","text":"Need at least one search."},'
+            + '{"type":"server_tool_use","id":"s1","name":"web_search","input":{"query":"zero copy"}},'
+            + '{"type":"web_search_tool_result","tool_use_id":"s1","content":[{"type":"web_search_result","url":"https://www.salesforce.com/a","title":"A"}]},'
+            + '{"type":"text","text":"Recommendation: keep zero copy. [Fact]","citations":[{"type":"web_search_result_location","url":"https://www.salesforce.com/a","title":"A"}]}'
+            + ']}');
+        JackAdvisorService.Answer a = new JackAdvisorService.Answer();
+        JackAdvisorService.parse(body, a);
+        System.assertEquals('Recommendation: keep zero copy. [Fact]', a.text);
+        System.assert(a.sources.contains('https://www.salesforce.com/a'));
+
+        body = (Map<String, Object>) JSON.deserializeUntyped(
+            '{"stop_reason":"end_turn","content":[{"type":"text","text":"Thinking. Recommendation: x. [Synthetic]"}]}');
+        a = new JackAdvisorService.Answer();
+        JackAdvisorService.parse(body, a);
+        System.assertEquals('Recommendation: x. [Synthetic]', a.text);
+    }
+
+    @IsTest
     static void replyCarriesFallbackNoteAnswerAndSources() {
         JackAdvisorService.Answer a = new JackAdvisorService.Answer();
         a.mode = 'OFFLINE_PLAYBOOK';

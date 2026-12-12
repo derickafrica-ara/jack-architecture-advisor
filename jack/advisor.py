@@ -89,6 +89,8 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
                 "sources": []}
     text, sources, searched = [], {}, {}
     for block in resp.content:
+        if block.type in ("server_tool_use", "web_search_tool_result"):
+            text = []  # text before a search is Claude's working note, not the answer
         if block.type == "text":
             text.append(block.text)
             for c in getattr(block, "citations", None) or []:
@@ -100,5 +102,8 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
                 searched.setdefault(r.url, r.title or r.url)
     if not sources:  # list only what the answer cites; else the top search results
         sources = dict(list(searched.items())[:3])
-    return {"mode": "direct", "constraint": entry and entry["key"], "text": "".join(text).strip(),
+    answer = "".join(text).strip()
+    if answer.find("Recommendation") > 0:  # safety net: the format starts at "Recommendation"
+        answer = answer[answer.find("Recommendation"):]
+    return {"mode": "direct", "constraint": entry and entry["key"], "text": answer,
             "sources": [{"url": u, "title": t} for u, t in list(sources.items())[:6]]}
