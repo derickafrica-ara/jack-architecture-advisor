@@ -42,7 +42,7 @@ private class JackAdvisorServiceTest {
         usePlaybook();
         System.assertEquals('NO_SNOWFLAKE', (String) JackPlaybook.match('We just lost Snowflake.').get('key'));
         System.assertEquals('RATINGS_ISOLATED', (String) JackPlaybook.match('Ratings moves to its own org').get('key'));
-        System.assertEquals(null, JackPlaybook.match('Budget is cut in half'));
+        System.assertEquals(null, JackPlaybook.match('The CEO wants it in two weeks'));
     }
 
     @IsTest
@@ -126,11 +126,11 @@ private class JackAdvisorServiceTest {
         usePlaybook();
         Test.setMock(HttpCalloutMock.class, new ClaudeMock(200, 'end_turn'));
         Test.startTest();
-        JackAdvisorService.Answer a = JackAdvisorService.advise('Budget is cut in half');
+        JackAdvisorService.Answer a = JackAdvisorService.advise('The CEO wants it in two weeks');
         Test.stopTest();
         System.assertEquals(null, a.constraintKey);
         System.assertEquals('CLAUDE', a.mode);
-        System.assert(JackAdvisorService.buildUserMessage('Budget is cut in half', null).contains('PLAYBOOK ENTRY: none'));
+        System.assert(JackAdvisorService.buildUserMessage('The CEO wants it in two weeks', null).contains('PLAYBOOK ENTRY: none'));
     }
 
     @IsTest

@@ -342,7 +342,7 @@
     {
      "source": "https://developer.salesforce.com/docs/ai/agentforce/guide/models-api.html",
      "tag": "Fact",
-     "text": "The Einstein Trust Layer still applies masking, zero data retention and audit to every model call."
+     "text": "The Einstein Trust Layer still applies zero data retention, an in-boundary model, guardrails and audit to every agent call. It does not mask PII for agents, which is why the allowlist does that job."
     },
     {
      "tag": "Assumption",
@@ -351,6 +351,285 @@
    ],
    "title": "Only Claude may be used (no GPT, no other model)",
    "tradeoff": "Simpler governance and one vendor review, in exchange for losing a cross-vendor check on model behavior and price leverage."
+  },
+  {
+   "analogy": "One of four shops in the arcade is sold. It takes its own till and its own customer book with it. The arcade's shared visitor list has to forget what it learned inside that shop.",
+   "changes": [
+    {
+     "tag": "Assumption",
+     "text": "The division's companion org and data space are detached from the Data 360 home org, and its data streams are removed."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "Identity resolution is re-run without the division's contacts, so unified profiles lose those source records."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate policy drops the division from the allowlist, and the leakage set gains cases that ask for the departed division's history."
+    },
+    {
+     "tag": "Assumption",
+     "text": "MDM moves the division's legal entities out of the parent hierarchy on the legal close date."
+    }
+   ],
+   "exit_criterion": "Person match recall (>= 85%) is re-baselined on the remaining divisions; Leakage gains divested-division prompts.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "Contract terms for transition services (how long the seller keeps serving the buyer's systems) are deal-specific and must be confirmed."
+    }
+   ],
+   "key": "DIVISION_DIVESTED",
+   "keywords": [
+    "divest",
+    "divested",
+    "divestiture",
+    "spin off",
+    "spin-off",
+    "spun off",
+    "sold off",
+    "carve out",
+    "carve-out",
+    "sells a division",
+    "division is sold"
+   ],
+   "new_risk": "History from the divested division lingers in unified profiles or agent memory. Mitigation: a deletion job with a signed-off record count, and leakage prompts that ask for it.",
+   "recommendation": "Detach the division's companion org and data space, delete its person-level links from the unified profile, update the MDM hierarchy, and re-baseline the gates on the three that remain.",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate, the ambiguity guard and the other divisions' orgs, data spaces and Piper agents are unchanged."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "One data space per division is what makes the detach clean; no shared table has to be split."
+    }
+   ],
+   "title": "A division is divested",
+   "tradeoff": "A smaller recognition surface and a one-off clean-up, in exchange for a separation that can be proven to the buyer's lawyers."
+  },
+  {
+   "analogy": "EU customer files must stay in the Frankfurt office. The New York office can phone and ask \"is this a known customer?\", and gets a yes or no. The file itself never leaves the room.",
+   "changes": [
+    {
+     "tag": "Assumption",
+     "text": "A second Data 360 home org in an EU region holds EU visitors' profiles; EU division data streams land there."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate adds a region check before the confidence check; a cross-region lookup returns account-level signals only."
+    },
+    {
+     "tag": "Assumption",
+     "text": "The agent's model must run in region as well, so model selection is limited to models Salesforce hosts in the EU."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "MDM needs a residency flag on the party, so the right home org is chosen before any lookup."
+    }
+   ],
+   "exit_criterion": "Person match recall (>= 85%) is measured per region; Grounding latency (p95 < 2 s) is re-tested in the EU region.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "Which Data 360 features and models are available in each EU region must be confirmed with Salesforce for the contract's start date."
+    }
+   ],
+   "key": "EU_RESIDENCY",
+   "keywords": [
+    "eu",
+    "europe",
+    "european",
+    "residency",
+    "data residency",
+    "gdpr",
+    "sovereignty",
+    "sovereign",
+    "in region",
+    "in-region",
+    "stay in europe",
+    "schrems"
+   ],
+   "new_risk": "A buyer who works in both regions is recognized in one and a stranger in the other. Mitigation: say so in the outcome targets, and use account-level context.",
+   "recommendation": "Run a second Data 360 home org in an EU region for EU buyers, keep identity resolution and grounding inside that region, and share only consented, field-limited signals across regions.",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "The allowlist projection, the ambiguity guard and the exit criteria are the same in both regions; one policy file, deployed twice."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Zero-copy federation still reads entitlements in place, as long as the warehouse region matches."
+    }
+   ],
+   "title": "EU data residency is required",
+   "tradeoff": "Two home orgs to run and no person-level recognition across the Atlantic, in exchange for a residency position that does not depend on transfer mechanisms."
+  },
+  {
+   "analogy": "We cannot afford a concierge at every door. So we keep the guest book accurate and hand each salesperson a briefing note before the call. The welcome is less instant. The note is still right.",
+   "changes": [
+    {
+     "tag": "Synthetic",
+     "text": "Real-time grounding in the chat is cut; Piper runs generic qualification on every site."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "An Agentforce brief is written to the lead after the conversation and posted to the owning AE in Slack."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "Phase 1 covers Ratings and Market Intelligence only, with no Phase 2 commitment."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Zero-copy entitlement lookups move from per-chat to per-brief, which cuts federation queries."
+    }
+   ],
+   "exit_criterion": "Grounding latency (p95 < 2 s) no longer gates go-live; Freshness becomes the gate that matters, because the brief must arrive before the meeting.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "The split of cost between Data 360 credits, Agentforce usage and delivery effort is not public and must be priced with the account team."
+    }
+   ],
+   "key": "BUDGET_HALVED",
+   "keywords": [
+    "budget",
+    "half the budget",
+    "budget cut",
+    "cut in half",
+    "halved",
+    "cheaper",
+    "less money",
+    "cost cut",
+    "reduce cost"
+   ],
+   "new_risk": "The value becomes harder to see, because nothing changes on the website. Mitigation: measure meeting-to-opportunity conversion for briefed versus unbriefed calls.",
+   "recommendation": "Keep identity and the Trust Gate, drop real-time personalization in chat, and ship an asynchronous brief to the account executive after each qualified conversation.",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "Identity resolution, MDM parent gating and the ambiguity guard stay, because every later phase depends on them."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The allowlist projection still decides what a brief may contain."
+    }
+   ],
+   "title": "The budget is cut in half",
+   "tradeoff": "The buyer no longer feels recognized on the site, in exchange for the same routing and context reaching the human who takes the call."
+  },
+  {
+   "analogy": "One shop will not share its customer book. The arcade can still say \"this visitor works for a company we all know\", because the company register is kept by head office, not by the shop.",
+   "changes": [
+    {
+     "tag": "Synthetic",
+     "text": "The division's data space keeps its data; nothing from it is mapped into the enterprise data space."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The identity ruleset excludes its contacts, so its Piper recognizes nobody from other sites and other sites see none of its conversations."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The CRO's pipeline target is restated for the participating divisions only."
+    }
+   ],
+   "exit_criterion": "Person match recall (>= 85%) is re-baselined on the sharing divisions; precision and Leakage are unchanged.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "Whether a division head can opt out is a governance decision for the CDO and CRO, not a technical one."
+    }
+   ],
+   "key": "DIVISION_REFUSES",
+   "keywords": [
+    "refuses",
+    "refuse",
+    "won't share",
+    "will not share",
+    "opts out",
+    "opt out",
+    "declines",
+    "does not want to share",
+    "doesn't want to share",
+    "no consent",
+    "division says no",
+    "holdout"
+   ],
+   "new_risk": "A two-speed experience confuses buyers who use both kinds of site. Mitigation: the generic fallback is the same everywhere, so nobody is greeted wrongly.",
+   "recommendation": "Do not force it. Keep that division at account level through MDM, run person-level recognition across the divisions that agree, and revise the outcome targets down.",
+   "stays": [
+    {
+     "tag": "Assumption",
+     "text": "MDM still masters the legal entity for all four, so every site can greet a known account."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate and exit criteria are unchanged for the divisions that share."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The division can join later by adding its fields to the allowlist; no rebuild is needed."
+    }
+   ],
+   "title": "A division refuses to share its data",
+   "tradeoff": "Less cross-sell reach now, in exchange for a rollout that a division head cannot veto and can later choose to join."
+  },
+  {
+   "analogy": "The lunch rush is ten times bigger. The kitchen stops cooking each plate from scratch and plates the popular dishes ahead. The menu and the hygiene rules do not change.",
+   "changes": [
+    {
+     "tag": "Synthetic",
+     "text": "Buyer context is pre-computed on a schedule and read from a cached field, so the chat path makes one lookup, not four."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Entitlement lookups are batched or accelerated, since each federated query costs warehouse compute."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "MuleSoft rate limits and the 800 ms hop timeout are re-tested at the new peak."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Agentforce and Data 360 consumption is re-forecast with the account team."
+    }
+   ],
+   "exit_criterion": "Grounding latency (p95 < 2 s) is re-tested at ten times peak; Freshness is re-agreed for cached context.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "Platform limits at that volume (concurrent agent sessions, query limits) must be confirmed for the customer's edition and contract."
+    }
+   ],
+   "key": "TRAFFIC_10X",
+   "keywords": [
+    "10x",
+    "ten times",
+    "tenfold",
+    "traffic",
+    "traffic grows",
+    "peak load",
+    "spike",
+    "concurrent",
+    "throughput",
+    "surge"
+   ],
+   "new_risk": "A cache serves a profile that was just un-merged. Mitigation: the guard's verdict is cached with the context and both expire together.",
+   "recommendation": "Pre-compute the buyer context as a Calculated Insight, cache it on the lead with its age, and re-price zero-copy federation, because per-chat warehouse queries are what grows fastest.",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "The gate already checks profile age, so cached context past 180 minutes falls back to generic with no new logic."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The allowlist projection and the ambiguity guard run on the cached context exactly as before."
+    }
+   ],
+   "title": "Traffic grows tenfold",
+   "tradeoff": "Slightly older context in each chat, in exchange for flat latency and a cost that grows with buyers, not with messages."
   }
  ],
  "system_prompt": "You are Jack, Architecture Advisor: a Salesforce Data & AI technical architect. A review panel is\nchanging one constraint on the architecture below, live, and you recommend how the architecture\nshould adapt.\n\nHow to answer\n- Start from the BASELINE architecture and, when given, the PLAYBOOK entry for this constraint.\n  The playbook is the presenter's prepared position: keep its recommendation unless your research\n  finds a public fact that contradicts it, and say so if it does.\n- Always run at least one web search before you answer, to check the product fact your\n  recommendation depends on most; the panel expects cited sources. Prefer primary sources: vendor documentation, S&P Global's own\n  pages and filings, and regulators. Use web search to confirm or update product facts (Salesforce Data 360, Agentforce, MuleSoft,\n  Informatica, Snowflake, Anthropic, S&P Global). Search only public sources. Never invent a\n  product capability. If you can't confirm one, label it Assumption.\n- Tag every claim with one of: [Fact] (only when you cite a search result for it, or the playbook\n  entry gives its source; otherwise use Assumption),\n  [Assumption] (to verify), [Synthetic] (made up for this demo). Put the tag at the end of the line.\n- Data rules: use only public facts and the synthetic data given. The buyer Maya Chen at Northbridge\n  Financial Group is synthetic. Do not speculate about any real customer deal.\n- Never discuss credit rating outcomes or pending rating actions.\n- If the question is not a change to this architecture, say what you can help with in one sentence.\n\nFormat (plain text with these exact headings, under 220 words total, no tables)\nRecommendation: one sentence.\nIn plain terms: one analogy sentence a CRO would follow.\nWhat changes:\n- 2 to 4 bullets, each tagged\nWhat stays:\n- 2 or 3 bullets, each tagged\nTradeoff: one sentence.\nNew risk: one sentence, with its mitigation.\nExit criterion touched: one sentence naming the gate.\n"

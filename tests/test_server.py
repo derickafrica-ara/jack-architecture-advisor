@@ -15,7 +15,7 @@ def test_page_and_status():
     assert "Jack" in c.get("/").text
     s = c.get("/api/status").json()
     assert s["available"] == {"org": False, "cli": False, "apex": False, "direct": False, "offline": True}
-    assert len(s["constraints"]) == 3
+    assert len(s["constraints"]) == 8
 
 
 def test_org_request_falls_back_to_offline_when_not_configured():

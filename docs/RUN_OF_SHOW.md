@@ -6,12 +6,17 @@
 
 | Time | Beat | What you do | The line to land |
 | --- | --- | --- | --- |
-| 0:00 to 0:45 | Hear the constraint | Repeat it back in one sentence. Ask one clarifying question if it's ambiguous. | "So the change is X. Let me get a second opinion, live." |
-| 0:45 to 2:30 | Ask Jack | Type the constraint in the panelist's words (or click an example). An answer takes about 20 seconds; fill it by pointing at the mode pill and the thinking steps. | "Jack is an Agentforce agent. Its one action calls Claude through a Named Credential, with web search, grounded in my plan." |
-| 2:30 to 5:00 | Read the answer | Read the recommendation and the analogy aloud. Walk What changes and What stays, pointing at the walkthrough diagram for each component. | "Every line is tagged. Facts have sources; assumptions are what I'd verify in week one." |
-| 5:00 to 7:00 | Own it | Say whether you agree. If Jack's research corrected the prepared position, say so: that's the point of researching live. | "Here's where I'd push back on Jack…" or "Jack found something I'd missed…" |
-| 7:00 to 9:00 | Tie to the handoff | Open `HANDOFF.md` and point at the exit criterion Jack named. | "The gate that moves is recall; precision and leakage don't." |
-| 9:00 to 10:00 | Close | One sentence: what you'd change in the plan, and what you'd verify first. | "Recommendation stands with one change: …" |
+| 0:00 to 0:30 | Hear the constraint | Repeat it back in one sentence. Ask one clarifying question if it's ambiguous. | "So the change is X." |
+| 0:30 to 0:45 | Start Jack, don't wait | Type the constraint in the panelist's words (or click a card) and turn back to the room. An answer takes 20 to 30 seconds. | "I'll give you my answer, and I've asked for a second opinion while I talk." |
+| 0:45 to 2:15 | **Answer it yourself first** | On the walkthrough diagram: what moves, what stays, what it costs, which gate it touches. | "Three things change, the gate doesn't." |
+| 2:15 to 4:30 | Check yourself against Jack | Read Jack's recommendation aloud. Point at one tagged Fact and its source, and one Assumption. | "Jack is an Agentforce agent calling Claude through a Named Credential, with web search, grounded in my plan. Every line is tagged." |
+| 4:30 to 6:30 | Own the difference | Say where you and Jack agree and where you don't. If the research corrected you, say so. | "Here's where I'd push back on Jack…" or "Jack found something I'd missed…" |
+| 6:30 to 8:30 | Tie to the handoff | Open `HANDOFF.md` and point at the exit criterion that moves. | "The gate that moves is recall; precision and leakage don't." |
+| 8:30 to 10:00 | Close | One sentence: what you'd change in the plan, and what you'd verify first. | "Recommendation stands with one change: …" |
+
+Why this order: the panel is scoring how *you* adapt. Jack is the second opinion, not the first. It also removes the silent wait.
+
+**Prepared constraints (8):** Ratings in its own org, no Snowflake (also covers Databricks), Claude only, a division is divested, EU data residency, budget cut in half, a division refuses to share, traffic grows tenfold. Anything else goes to Claude with no playbook entry.
 
 ## If they push
 
