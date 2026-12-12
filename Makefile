@@ -47,12 +47,15 @@ org-key:          ## store your Anthropic key on the External Credential (hidden
 org-agent-user:   ## give the agent user both permission sets and set default_agent_user (AGENT_USER=... optional)
 	ORG=$(ORG) AGENT_USER=$(AGENT_USER) bash scripts/org_agent_user.sh
 
-org-agent:        ## validate the agent, then deploy it as metadata (publish + activate in Agentforce Builder)
+org-agent:        ## deploy Apex first, then validate and publish the agent (activate the new version in Builder)
 	@grep -q UPDATE_WITH_YOUR_DEFAULT_AGENT_USER force-app/main/default/aiAuthoringBundles/Jack_Architecture_Advisor/Jack_Architecture_Advisor.agent && \
 	  echo "Run make org-agent-user first (sets default_agent_user and the agent permission sets)." && exit 1 || true
+	@git fetch -q origin 2>/dev/null; test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || \
+	  echo "Note: this copy is behind origin/main. Run git pull first, or you may publish an old agent."
+	$(MAKE) --no-print-directory org-deploy
 	sf agent validate authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG)
-	sf agent publish authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG) || \
-	  sf project deploy start --target-org $(ORG) --wait 20 --source-dir force-app/main/default/aiAuthoringBundles
+	sf agent publish authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG)
+	@echo "Published. In Builder, activate the newest version; its description ends with the Build marker."
 
 org-trusted-urls: ## Trusted URLs for the primary-source domains, so Agentforce shows source links
 	sf project deploy start --target-org $(ORG) --wait 10 --source-dir force-app/main/default/cspTrustedSites
