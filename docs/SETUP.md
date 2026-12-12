@@ -83,6 +83,7 @@ sf api request rest /services/apexrest/jack/advise --method POST --body '{"quest
 | Commit Version, Preview or the Agent API say "Something went wrong" | Agent user lacks **Agentforce Service Agent User** | `make org-agent-user` |
 | Builder Preview says "Live research is unavailable right now (…)" but `org-check` works | The callout fails as the agent user; the word in brackets is the exception type | `make org-trace`, ask Jack in Preview, `make org-logs`: the `JACK callout failed` line says why |
 | Preview says some URLs were redacted by org policy | Source domains aren't Trusted URLs | `make org-trusted-urls` (Setup > Trusted URLs lists them) |
+| Preview answers with no **Research with Claude** step in the trace, often starting "Live research is unavailable" | Builder is running an older agent version, not the repo's `.agent` file | Check the agent's description in Builder ends with the current "Build" marker; if not, open the Agent Script view, paste the repo file (`pbcopy < force-app/main/default/aiAuthoringBundles/Jack_Architecture_Advisor/Jack_Architecture_Advisor.agent`), save, activate |
 | `org-check` shows `401` | Key missing or wrong on the principal | Rerun `make org-key` |
 | The agent's Claude call falls back to the playbook (mode OFFLINE_PLAYBOOK) while `org-check` as admin works | Agent user can't read User External Credentials | Deploy the current permission set (it grants that read) and rerun `make org-agent-user` |
 | `org-check` shows `We couldn't access the credential(s)` | Permission set lacks principal access | Step 2, item 4 |

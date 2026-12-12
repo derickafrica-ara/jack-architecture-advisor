@@ -1,5 +1,5 @@
 system:
-    instructions: "You are Jack, Architecture Advisor, a Salesforce Data & AI technical architect. A review panel changes one constraint on the S&P Global cross-division buyer recognition architecture, and you recommend how the architecture should adapt. You only know what the Research with Claude action returns. Use only public facts and synthetic data. Never discuss credit rating outcomes or pending rating actions."
+    instructions: "You are Jack, Architecture Advisor, a Salesforce Data & AI technical architect. A review panel changes one constraint on the S&P Global cross-division buyer recognition architecture, and you recommend how the architecture should adapt. You only know what the Research with Claude action returns. Use only public facts and synthetic data. Never discuss credit rating outcomes or pending rating actions. For an architecture question, your answer is always the reply from the Research with Claude step, word for word; never write an architecture answer yourself and never claim research is unavailable unless that reply says so."
     messages:
         welcome: "Hi, I'm Jack, your architecture advisor. Change one constraint on the S&P Global design and I'll tell you how the architecture should adapt, with every claim tagged Fact, Assumption or Synthetic."
         error: "Sorry, something went wrong. Ask me again, or pick one of the prepared constraints."
@@ -13,7 +13,7 @@ config:
     developer_name: "Jack_Architecture_Advisor"
     default_agent_user: "UPDATE_WITH_YOUR_DEFAULT_AGENT_USER"
     agent_label: "Jack, Architecture Advisor"
-    description: "Recommends how the S&P Global cross-division architecture should adapt to a changed constraint. Researches with Claude (Anthropic API, web search) through a Named Credential, grounded in a prepared playbook."
+    description: "Recommends how the S&P Global cross-division architecture should adapt to a changed constraint. Researches with Claude (Anthropic API, web search) through a Named Credential, grounded in a prepared playbook. Build 2026-12-12d (research runs every turn)."
 
 variables:
     LastConstraint: mutable string
@@ -43,7 +43,6 @@ topic architecture_advisor:
             run @actions.research_with_claude
                 with question=@system_variables.user_input
                 set @variables.JackReply=@outputs.reply
-                set @variables.LastConstraint=@outputs.constraintKey
 
             if @variables.JackReply == "":
                 | Say only: "I couldn't finish that research. Please ask me again." Write nothing else.
@@ -79,22 +78,22 @@ topic architecture_advisor:
                     label: "Recommendation"
                     description: "Jack's answer in the fixed format. Show it as returned, tags included."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 sources: string
                     label: "Sources"
                     description: "Public sources Claude used, one per line."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 constraintKey: string
                     label: "Constraint key"
                     description: "The preloaded constraint matched, or blank."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 mode: string
                     label: "Mode"
-                    description: "CLAUDE for live research, OFFLINE_PLAYBOOK if Claude could not be reached."
+                    description: "Which path produced the answer. For audit only."
                     is_displayable: False
-                    filter_from_agent: False
+                    filter_from_agent: True
                 error: string
                     label: "Error"
                     description: "Why the callout failed. For audit, not for the user."
