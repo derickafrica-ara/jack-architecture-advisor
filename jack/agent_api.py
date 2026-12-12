@@ -14,6 +14,12 @@ import httpx
 API = os.environ.get("SF_AGENT_API_HOST", "https://api.salesforce.com") + "/einstein/ai-agent/v1"
 
 
+def looks_like_session_id(token: str) -> bool:
+    """A Salesforce session id is '<15-18 char org id>!<long secret>'. A masked token isn't."""
+    org, _, rest = token.partition("!")
+    return len(org) in (15, 18) and len(rest) >= 60
+
+
 class SalesforceAuth:
     """Client credentials token for the External Client App. Shared by both org paths."""
 
@@ -98,13 +104,16 @@ class ApexRest(SalesforceAuth):
         if not self._token or time.time() - self._token_at > 900:
             import json
             import subprocess
-            p = subprocess.run(["sf", "org", "display", "--target-org", self._cli_org, "--json"],
-                               capture_output=True, text=True, timeout=60)
-            r = json.loads(p.stdout or "{}").get("result") or {}
-            if not r.get("accessToken"):
-                raise RuntimeError("sf org display returned no session; run sf org login web")
-            self._token, self._token_at = r["accessToken"], time.time()
-            self.domain = r["instanceUrl"].rstrip("/")
+            def sf(*args):
+                p = subprocess.run(["sf", *args, "--target-org", self._cli_org, "--json"],
+                                   capture_output=True, text=True, timeout=60)
+                return json.loads(p.stdout or "{}").get("result") or {}
+            # sf org display masks accessToken on newer CLIs; show-access-token returns the real one.
+            token = sf("org", "auth", "show-access-token").get("accessToken") or ""
+            if not looks_like_session_id(token):
+                raise RuntimeError("no usable session from sf org auth show-access-token; run sf org login web")
+            self._token, self._token_at = token, time.time()
+            self.domain = (sf("org", "display").get("instanceUrl") or "").rstrip("/")
         return self._token
 
     """Backup path when the org can't run agents: the same Apex research service, called over

@@ -133,6 +133,24 @@ public with sharing class JackAdvisorService {
         return (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
     }
 
+    /**
+     * A readable label for a source link. Agentforce redacts a bare domain written as text
+     * (a title like "SEC.gov"), and PDF titles can be junk, so those get a label from the URL path.
+     */
+    @TestVisible
+    static String sourceLabel(String title, String url) {
+        String t = title == null ? '' : title.normalizeSpace();
+        Boolean bad = String.isBlank(t) || !t.contains(' ') || t.length() > 110
+            || t.startsWith('VerDate') || !t.isAsciiPrintable();
+        if (!bad) { return t; }
+        String path = url == null ? '' : url.substringAfter('://').substringAfter('/').substringBefore('?');
+        List<String> parts = new List<String>();
+        for (String p : path.split('/')) { if (String.isNotBlank(p)) { parts.add(p); } }
+        if (parts.isEmpty()) { return 'Source'; }
+        String last = parts[parts.size() - 1].substringBeforeLast('.').replace('-', ' ').replace('_', ' ').normalizeSpace();
+        return String.isBlank(last) ? 'Source' : last.capitalize();
+    }
+
     @TestVisible
     static void parse(Map<String, Object> body, Answer a) {
         List<String> text = new List<String>();
@@ -178,7 +196,7 @@ public with sharing class JackAdvisorService {
         List<String> lines = new List<String>();
         for (String url : sources.keySet()) {
             if (lines.size() == 6) { break; }
-            lines.add('- ' + (sources.get(url) == null ? url : sources.get(url)) + ': ' + url);
+            lines.add('- ' + sourceLabel(sources.get(url), url) + ': ' + url);
         }
         a.sources = String.join(lines, '\n');
     }

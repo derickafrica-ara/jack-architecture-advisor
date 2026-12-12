@@ -73,6 +73,14 @@ private class JackAdvisorServiceTest {
     }
 
     @IsTest
+    static void sourceLabelsAvoidBareDomainsAndJunk() {
+        System.assertEquals('Zero Copy', JackAdvisorService.sourceLabel('Zero Copy', 'https://www.salesforce.com/zero-copy/'));
+        System.assertEquals('2020 112', JackAdvisorService.sourceLabel('SEC.gov', 'https://www.sec.gov/newsroom/press-releases/2020-112'));
+        System.assertEquals('34 88880', JackAdvisorService.sourceLabel('VerDate Mar<15>2010 20:26 Jun 07', 'https://www.sec.gov/files/rules/34-88880.pdf'));
+        System.assertEquals('Source', JackAdvisorService.sourceLabel('', 'https://sec.gov'));
+    }
+
+    @IsTest
     static void dropsWorkingNotesBeforeSearch() {
         Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(
             '{"stop_reason":"end_turn","content":['

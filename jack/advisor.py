@@ -60,6 +60,22 @@ def offline_answer(question: str, pb: dict | None = None) -> dict:
             "sources": [{"url": u, "title": u} for u in sources]}
 
 
+def source_label(title: str | None, url: str) -> str:
+    """Same rule as JackAdvisorService.sourceLabel: no bare-domain or junk titles."""
+    import re
+    t = " ".join((title or "").split())
+    bad = not t or " " not in t or len(t) > 110 or t.startswith("VerDate") or not t.isascii()
+    if not bad:
+        return t
+    path = url.split("://", 1)[-1].partition("/")[2].split("?")[0]
+    parts = [p for p in path.split("/") if p]
+    if not parts:
+        return "Source"
+    last = parts[-1].rsplit(".", 1)[0] if "." in parts[-1] else parts[-1]
+    last = re.sub(r"\s+", " ", last.replace("-", " ").replace("_", " ")).strip()
+    return last[:1].upper() + last[1:] if last else "Source"
+
+
 def direct_answer(question: str, pb: dict | None = None) -> dict:
     """Claude API with web search, straight from this machine. Needs ANTHROPIC_API_KEY
     (or `ant auth login`). Never logs or stores the key."""
@@ -106,4 +122,4 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
     if answer.find("Recommendation") > 0:  # safety net: the format starts at "Recommendation"
         answer = answer[answer.find("Recommendation"):]
     return {"mode": "direct", "constraint": entry and entry["key"], "text": answer,
-            "sources": [{"url": u, "title": t} for u, t in list(sources.items())[:6]]}
+            "sources": [{"url": u, "title": source_label(t, u)} for u, t in list(sources.items())[:6]]}

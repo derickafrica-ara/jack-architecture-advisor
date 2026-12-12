@@ -31,3 +31,16 @@ def test_direct_answer_drops_working_notes(monkeypatch):
     assert out["text"] == "Recommendation: keep zero copy. [Fact]"
     assert [s["url"] for s in out["sources"]] == ["https://www.salesforce.com/a"]
     assert sent["tools"][0]["allowed_domains"]
+
+
+def test_source_label_matches_apex_rule():
+    assert advisor.source_label("Zero Copy", "https://www.salesforce.com/zero-copy/") == "Zero Copy"
+    assert advisor.source_label("SEC.gov", "https://www.sec.gov/newsroom/press-releases/2020-112") == "2020 112"
+    assert advisor.source_label("VerDate Mar<15>2010 20:26", "https://www.sec.gov/files/rules/34-88880.pdf") == "34 88880"
+    assert advisor.source_label("", "https://sec.gov") == "Source"
+
+
+def test_masked_cli_token_is_rejected():
+    from jack.agent_api import looks_like_session_id
+    assert not looks_like_session_id("x" * 54)
+    assert looks_like_session_id("00D000000000001!" + "A" * 96)
