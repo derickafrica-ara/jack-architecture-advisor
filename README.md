@@ -72,8 +72,8 @@ Ask anything else and Jack reasons from the baseline architecture instead (live 
 | `playbook/` | The source of Jack's knowledge: `baseline.yaml` (the architecture, trust boundaries, ADRs and exit criteria), `constraints.yaml` (three prepared constraints, every claim tagged and sourced) and `system_prompt.md` (the answer format). |
 | `force-app/` | The Salesforce side: the `Research with Claude` Apex action and its tests, the playbook as a static resource, the model settings as Custom Metadata, the `Anthropic_API` Named and External Credentials, a least-privilege permission set, and the agent (`Jack_Architecture_Advisor`, Agent Script). |
 | `web/` | The chat page: launcher bubble, teaser, quick replies, tag chips, sources. Jack's avatar is Derick's own photo. |
-| `server/` + `jack/` | A small FastAPI proxy that keeps secrets out of the browser and picks the path: Salesforce Agent API, Claude direct, or offline. |
-| `tests/` | 20 tests: every claim tagged, every Fact sourced, the matcher, the offline format, the server's fallback, Python and Apex in step, no keys in the repo. |
+| `server/` + `jack/` | A small FastAPI proxy that keeps secrets out of the browser and picks the path: Salesforce Agent API, Apex REST (if the org can't run agents), Claude direct, or offline. |
+| `tests/` | 21 tests: every claim tagged, every Fact sourced, the matcher, the offline format, the server's fallback, Python and Apex in step, no keys in the repo. |
 | `scripts/` | `org_key.sh` stores your Anthropic key in the org with hidden input; `build_playbook.py` regenerates the static resource; the Apex reserved-word check from the trust-gate repo. |
 | `media/` | Sources for the diagram, the hero and the overview video, plus the voiceover script. |
 | `docs/` | The agent card, the architecture, setup, the 10-minute run of show, and how AI was used. |
@@ -104,7 +104,8 @@ flowchart LR
   UI --> PX -- "client credentials" --> API --> AG --> ACT
   PB --> ACT
   ACT -- "callout:Anthropic_API" --> NC --> CL --> WS
-  PX -. "backup: same prompt" .-> CL
+  PX -. "backup 1: Apex REST, same action code" .-> ACT
+  PX -. "backup 2: same prompt" .-> CL
   PX -. "last resort" .-> OFF["Offline playbook"]
 ```
 
@@ -116,7 +117,7 @@ In plain terms:
 4. The Apex action matches the question to a prepared constraint, if one fits, and builds the prompt from the playbook.
 5. The callout goes through the `Anthropic_API` Named Credential, which adds your key from the External Credential. The key is never in Apex, a prompt or a log.
 6. Claude searches public sources, keeps or corrects the prepared position, and answers in the fixed format with every claim tagged.
-7. If the callout fails, the action returns the prepared answer and says so. If the org is down, the proxy calls Claude directly; if the network is down, it answers from the playbook.
+7. If the callout fails, the action returns the prepared answer and says so. If the org can't run agents (for example the Agent API or publish fails in a Developer Edition org), the proxy calls the same Apex service through the `jack/advise` REST endpoint, so Salesforce and Claude still answer. If the org is down, the proxy calls Claude directly; if the network is down, it answers from the playbook.
 
 The full write-up is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -162,7 +163,7 @@ Then create an External Client App for the Agent API, export four `SF_` variable
 
 | Real and runnable | To verify on first deploy | Assumption |
 | --- | --- | --- |
-| The playbook and its rules, the chat page, the proxy and its three paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | Apex compile and tests in the org; the Named Credential header formula; `sf agent validate` on the `.agent` file; an Agent API session against the published agent; the time a live Claude call with web search takes | Agentforce's action timeout leaves room for a Claude call with up to three searches; pinning the agent's own reasoning model to Claude is a Builder setting |
+| The playbook and its rules, the chat page, the proxy and its four paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | Apex compile and tests in the org; the Named Credential header formula; `sf agent validate` on the `.agent` file; an Agent API session against the published agent; the time a live Claude call with web search takes | Agentforce's action timeout leaves room for a Claude call with up to three searches; pinning the agent's own reasoning model to Claude is a Builder setting |
 
 ---
 

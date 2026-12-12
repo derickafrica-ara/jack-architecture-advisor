@@ -14,7 +14,7 @@ c = TestClient(app)
 def test_page_and_status():
     assert "Jack" in c.get("/").text
     s = c.get("/api/status").json()
-    assert s["available"] == {"org": False, "direct": False, "offline": True}
+    assert s["available"] == {"org": False, "apex": False, "direct": False, "offline": True}
     assert len(s["constraints"]) == 3
 
 
@@ -30,3 +30,25 @@ def test_org_request_falls_back_to_offline_when_not_configured():
 def test_avatar_is_served():
     r = c.get("/static/img/jack.jpg")
     assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+
+
+def test_apex_backup_is_used_when_agent_session_fails(monkeypatch):
+    from server import app as srv
+    from jack import agent_api
+    for k, v in {"SF_MY_DOMAIN": "https://example.my.salesforce.com", "SF_CLIENT_ID": "id",
+                 "SF_CLIENT_SECRET": "secret", "SF_AGENT_ID": "0Xx000000000001"}.items():
+        monkeypatch.setenv(k, v)
+
+    def boom(self):
+        raise RuntimeError("Something went wrong")
+
+    monkeypatch.setattr(agent_api.AgentApi, "start", boom)
+    monkeypatch.setattr(agent_api.ApexRest, "ask", lambda self, q: {
+        "text": "Recommendation\nKeep Ratings separate. [Fact]", "sources": [], "constraint": "RATINGS_ISOLATED",
+        "research": "CLAUDE"})
+    monkeypatch.setattr(srv, "_agent", None)
+    monkeypatch.setattr(srv, "_apex", None)
+    r = c.post("/api/session", json={"mode": "org"}).json()
+    assert r["mode"] == "apex" and "Agentforce session failed" in r["notice"]
+    m = c.post("/api/message", json={"session_id": r["session_id"], "text": "Ratings moves to its own org"}).json()
+    assert m["mode"] == "apex" and m["constraint"] == "RATINGS_ISOLATED"

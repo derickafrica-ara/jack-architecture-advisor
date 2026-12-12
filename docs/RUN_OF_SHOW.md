@@ -22,4 +22,4 @@
 
 ## Backup
 
-If the org fails, click the mode pill to Claude direct; if the network fails, Offline. The offline answers are the prepared playbook, word for word.
+If the agent fails, click the mode pill to Salesforce + Claude (same Apex action over REST, say "the Agentforce routing step is skipped, the research and the key handling are the same"). If the org fails, Claude direct; if the network fails, Offline. The offline answers are the prepared playbook, word for word.

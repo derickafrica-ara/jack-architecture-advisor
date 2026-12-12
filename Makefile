@@ -10,7 +10,7 @@ PORT ?= 8010
 setup:            ## virtualenv + dependencies
 	$(PY) -m venv $(VENV) && $(BIN)/pip install -q -r requirements-dev.txt
 
-run: setup        ## chat page at http://localhost:8010 (MODE=org|direct|offline)
+run: setup        ## chat page at http://localhost:8010 (MODE=org|apex|direct|offline)
 	JACK_MODE=$(MODE) $(BIN)/uvicorn server.app:app --port $(PORT)
 
 run-offline: setup  ## the chat page with no network at all

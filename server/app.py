@@ -20,11 +20,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from jack import advisor, playbook
-from jack.agent_api import AgentApi
+from jack.agent_api import AgentApi, ApexRest
 
 log = logging.getLogger("jack")
 WEB = Path(__file__).resolve().parent.parent / "web"
-ORDER = ["org", "direct", "offline"]
+ORDER = ["org", "apex", "direct", "offline"]
 
 app = FastAPI(title="Jack, Architecture Advisor")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
@@ -39,10 +39,21 @@ GREETING = ("Hi, I'm Jack, your architecture advisor. Change one constraint on t
 def available() -> dict:
     return {
         "org": AgentApi.configured(),
+        "apex": ApexRest.configured() and os.environ.get("JACK_APEX", "1") != "0",
         "direct": bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_PROFILE")
                        or os.environ.get("JACK_DIRECT") == "1"),
         "offline": True,
     }
+
+
+_apex: ApexRest | None = None
+
+
+def apex() -> ApexRest:
+    global _apex
+    if _apex is None:
+        _apex = ApexRest()
+    return _apex
 
 
 def agent() -> AgentApi:
@@ -113,6 +124,8 @@ def message(req: MsgReq):
                 text = agent().send(s["org_session"], s["seq"], req.text)
                 out = {"mode": "org", "text": text, "sources": [],
                        "constraint": (playbook.match(req.text, playbook.load()["constraints"]) or {}).get("key")}
+            elif mode == "apex":
+                out = {"mode": "apex", **apex().ask(req.text)}
             elif mode == "direct":
                 out = advisor.direct_answer(req.text)
             else:

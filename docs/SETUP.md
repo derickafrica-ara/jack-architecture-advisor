@@ -59,11 +59,18 @@ make run            # http://localhost:8010
 
 The mode pill in the chat header says **Agentforce + Claude** when the org path is live. Click it to cycle through the backup paths.
 
+If the agent can't run in your org (Agent API, Commit Version, Preview or publish fail with "Something went wrong"), leave `SF_AGENT_ID` unset and run `make run MODE=apex`. The page then calls `POST /services/apexrest/jack/advise` with the same client credentials token. The External Client App's **Run As** user needs the **Jack Advisor Agent** permission set (class access to `JackAdvisorRest` and principal access to the key). Check it with:
+
+```bash
+sf api request rest /services/apexrest/jack/advise --method POST --body '{"question":"What if Snowflake is removed?"}' -o trustgate
+```
+
 ## Backup paths
 
 | Path | Start it with | When |
 | --- | --- | --- |
 | Agentforce + Claude | `make run` with the four `SF_` variables | The real demo |
+| Salesforce + Claude (Apex REST) | `make run MODE=apex` with `SF_MY_DOMAIN`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET` | The org can't run agents, but Apex and the Named Credential work |
 | Claude direct | `ANTHROPIC_API_KEY=... make run MODE=direct` (or `ant auth login` first) | The org or the Agent API is down |
 | Offline | `make run-offline` | No network at all. Prepared constraints only. |
 
