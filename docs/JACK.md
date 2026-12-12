@@ -2,7 +2,7 @@
 
 **What Jack is for.** In the panel's 10-minute changed-constraint round (minutes 45 to 55), a panelist changes one constraint on the S&P Global architecture. The presenter types it into Jack, live, and Jack answers with a recommendation in a fixed shape. The presenter then talks to the answer, points at the diagram and takes questions.
 
-**Who Jack is.** The avatar is Derick's own photo, used with his permission, so the panel sees the advisor as the presenter's second brain, not a mascot. The chat window follows the familiar website-chat pattern (launcher bubble, teaser, quick replies) in the S&P palette. It uses no Qualified or S&P name or logo.
+**Who Jack is.** Jack is an original animated robot architect (drawn in SVG, no image files): he blinks, follows the cursor, listens while you type, thinks during research and talks while the answer appears. Derick's own photo is the human architect on call, the human-in-the-loop handoff. Instead of a pop-up, Jack works in a full-screen studio: conversation on the left, a live blueprint on the right that redraws for each changed constraint (Changes in amber, Stays in green, New risk in red). The crew (Dot, Link, Warden, Orbit) are original characters, one per layer of the stack. No Qualified, Salesforce or S&P name or logo.
 
 ## What Jack answers
 
