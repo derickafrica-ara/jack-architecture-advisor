@@ -82,6 +82,7 @@ sf api request rest /services/apexrest/jack/advise --method POST --body '{"quest
 | --- | --- | --- |
 | Commit Version, Preview or the Agent API say "Something went wrong" | Agent user lacks **Agentforce Service Agent User** | `make org-agent-user` |
 | `org-check` shows `401` | Key missing or wrong on the principal | Rerun `make org-key` |
+| The agent's Claude call falls back to the playbook (mode OFFLINE_PLAYBOOK) while `org-check` as admin works | Agent user can't read User External Credentials | Deploy the current permission set (it grants that read) and rerun `make org-agent-user` |
 | `org-check` shows `We couldn't access the credential(s)` | Permission set lacks principal access | Step 2, item 4 |
 | Header sent literally as `{!$Credential...}` | Named Credential lost "Allow formulas in HTTP header" | Redeploy with `make org-deploy` |
 | Chat page says "Agentforce session failed" | Agent not active, wrong agent id, or the app lacks `chatbot_api`/`sfap_api` | Step 3 item 4, step 4 |

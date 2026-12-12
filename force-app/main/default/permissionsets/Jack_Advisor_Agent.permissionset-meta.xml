@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Least privilege for Jack's agent user and the chat page's run-as user: run the Research with Claude action or the jack/advise REST backup, and call the Anthropic API. No object access.</description>
+    <description>Least privilege for Jack's agent user and the chat page's run-as user: run the Research with Claude action or the jack/advise REST backup, and call the Anthropic API. Only object access: read on User External Credentials, which Named Credential callouts need for non-admin users.</description>
     <classAccesses><apexClass>ResearchWithClaudeAction</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>JackAdvisorService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>JackPlaybook</apexClass><enabled>true</enabled></classAccesses>
@@ -9,6 +9,15 @@
         <enabled>true</enabled>
         <externalCredentialPrincipal>Anthropic_API-AnthropicKey</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>UserExternalCredential</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Jack Advisor Agent</label>
 </PermissionSet>
