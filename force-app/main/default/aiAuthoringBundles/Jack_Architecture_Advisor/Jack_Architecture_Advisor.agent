@@ -13,7 +13,7 @@ config:
     developer_name: "Jack_Architecture_Advisor"
     default_agent_user: "UPDATE_WITH_YOUR_DEFAULT_AGENT_USER"
     agent_label: "Jack, Architecture Advisor"
-    description: "Recommends how the S&P Global cross-division architecture should adapt to a changed constraint. Researches with Claude (Anthropic API, web search) through a Named Credential, grounded in a prepared playbook. Build 2026-12-12d (research runs every turn)."
+    description: "Recommends how the S&P Global cross-division architecture should adapt to a changed constraint. Researches with Claude (Anthropic API, web search) through a Named Credential, grounded in a prepared playbook. Build 2026-12-12e (research runs every turn)."
 
 variables:
     LastConstraint: mutable string
@@ -49,7 +49,8 @@ topic architecture_advisor:
 
             if @variables.JackReply != "":
                 | Reply with exactly the text between the markers, word for word. Do not summarize, reword,
-                  shorten, reformat or add to it, and do not write any answer of your own. Keep every heading,
+                  shorten, reformat or add to it, and do not write any answer of your own. Add no question, offer
+                  or sentence before or after it. Keep every heading,
                   bullet and [Fact], [Assumption] and [Synthetic] tag. Do not show the markers.
                   ---BEGIN---
                   {!@variables.JackReply}

@@ -45,7 +45,11 @@ make org-check     # expect: JACK mode=CLAUDE model=claude-opus-5-5 constraint=N
 3. `make org-agent`. It validates, then publishes; if the CLI publish returns 404 (as it did in your org for the Platts agent), it deploys the bundle as metadata instead.
 4. In Setup > **Agentforce Agents**, open **Jack, Architecture Advisor**, then **Publish** and **Activate**. Try it in the Builder preview: "What if Snowflake is removed?"
 
-## 4. Connect the chat page (Agent API)
+## 4. Connect the chat page
+
+**Quickest: your sf CLI login.** With the agent published and active, run `make run` and open http://localhost:8010. The page drives the active published agent through `sf agent preview` (start, send, end) using the CLI's own login to `trustgate`; set `JACK_SF_ORG` for another alias. No External Client App, no secrets in the shell. Measured on 2026-12-12: about 3.5 s to open a session and about 23 s per answer, most of it Claude's web search.
+
+**For a hosted page: the Agent API.** The steps below are only needed if the page must run without the CLI.
 
 1. Setup > **External Client App Manager** > **New External Client App**. Name it *Jack Chat Page*. Enable OAuth with scopes `api`, `refresh_token, offline_access`, `chatbot_api` and `sfap_api`. Enable **Client Credentials Flow** and **Issue JWT-based access tokens for named users**. Callback URL: `https://localhost` (not used).
 2. On the app's **Policies** tab, enable Client Credentials Flow and set **Run As** to your admin user.
@@ -71,7 +75,8 @@ sf api request rest /services/apexrest/jack/advise --method POST --body '{"quest
 
 | Path | Start it with | When |
 | --- | --- | --- |
-| Agentforce + Claude | `make run` with the four `SF_` variables | The real demo |
+| Agentforce + Claude (CLI) | `make run` (uses your `sf` login) | The real demo on your laptop |
+| Agentforce + Claude (Agent API) | `make run` with the four `SF_` variables | A hosted page |
 | Salesforce + Claude (Apex REST) | `make run MODE=apex` with `SF_MY_DOMAIN`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET` | The org can't run agents, but Apex and the Named Credential work |
 | Claude direct | `ANTHROPIC_API_KEY=... make run MODE=direct` (or `ant auth login` first) | The org or the Agent API is down |
 | Offline | `make run-offline` | No network at all. Prepared constraints only. |

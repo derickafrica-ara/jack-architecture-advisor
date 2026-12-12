@@ -148,7 +148,7 @@ make org-agent-user                    # agent user gets Jack Advisor Agent + Ag
 make org-agent                         # validate and publish the agent (or deploy it for a Builder publish)
 ```
 
-Then create an External Client App for the Agent API, export four `SF_` variables and `make run`. Step by step, including entering the key through Setup instead: [docs/SETUP.md](docs/SETUP.md).
+Then `make run`: the chat page talks to the published agent through your `sf` login, no extra app. For a hosted page, use the Agent API with an External Client App. Step by step, including entering the key through Setup instead: [docs/SETUP.md](docs/SETUP.md).
 
 | Also | Command |
 | --- | --- |

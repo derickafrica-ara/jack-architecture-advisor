@@ -1,7 +1,7 @@
 import os
 
 os.environ["JACK_MODE"] = "offline"
-for k in ("SF_MY_DOMAIN", "SF_CLIENT_ID", "SF_CLIENT_SECRET", "SF_AGENT_ID", "ANTHROPIC_API_KEY"):
+for k in ("SF_MY_DOMAIN", "SF_CLIENT_ID", "SF_CLIENT_SECRET", "SF_AGENT_ID", "ANTHROPIC_API_KEY", "JACK_SF_ORG"):
     os.environ.pop(k, None)
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -14,7 +14,7 @@ c = TestClient(app)
 def test_page_and_status():
     assert "Jack" in c.get("/").text
     s = c.get("/api/status").json()
-    assert s["available"] == {"org": False, "apex": False, "direct": False, "offline": True}
+    assert s["available"] == {"org": False, "cli": False, "apex": False, "direct": False, "offline": True}
     assert len(s["constraints"]) == 3
 
 
@@ -52,3 +52,28 @@ def test_apex_backup_is_used_when_agent_session_fails(monkeypatch):
     assert r["mode"] == "apex" and "Agentforce session failed" in r["notice"]
     m = c.post("/api/message", json={"session_id": r["session_id"], "text": "Ratings moves to its own org"}).json()
     assert m["mode"] == "apex" and m["constraint"] == "RATINGS_ISOLATED"
+
+
+def test_cli_path_drives_the_published_agent(monkeypatch):
+    from server import app as srv
+    from jack import agent_api
+    monkeypatch.setenv("JACK_SF_ORG", "trustgate")
+    monkeypatch.setattr(agent_api.AgentCli, "configured", staticmethod(lambda: True))
+    calls = []
+
+    def fake_sf(self, *args, timeout=150):
+        calls.append(args[0])
+        if args[0] == "start":
+            return {"sessionId": "S1"}
+        if args[0] == "send":
+            return {"messages": [{"type": "Inform", "message": "Recommendation: keep zero copy. [Fact]"}]}
+        return {}
+
+    monkeypatch.setattr(agent_api.AgentCli, "_sf", fake_sf)
+    monkeypatch.setattr(srv, "_cli", None)
+    r = c.post("/api/session", json={"mode": "cli"}).json()
+    assert r["mode"] == "cli" and not r["notice"]
+    m = c.post("/api/message", json={"session_id": r["session_id"], "text": "No Snowflake any more"}).json()
+    assert m["mode"] == "cli" and m["text"].startswith("Recommendation") and m["constraint"] == "NO_SNOWFLAKE"
+    c.delete(f"/api/session/{r['session_id']}")
+    assert calls == ["start", "send", "end"]

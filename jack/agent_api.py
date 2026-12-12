@@ -89,3 +89,43 @@ class ApexRest(SalesforceAuth):
         sources = [{"title": line, "url": line} for line in (a.get("sources") or "").splitlines() if line.strip()]
         return {"text": a.get("text") or "", "sources": sources, "constraint": a.get("constraintKey"),
                 "research": a.get("mode")}
+
+
+class AgentCli:
+    """The real published agent through the Salesforce CLI (`sf agent preview`), using the
+    CLI's own login. No External Client App needed; good for a laptop demo. Needs `sf` on PATH
+    and JACK_SF_ORG (an org alias the CLI is logged in to)."""
+
+    API_NAME = os.environ.get("JACK_AGENT_API_NAME", "Jack_Architecture_Advisor")
+
+    def __init__(self):
+        self.org = os.environ["JACK_SF_ORG"]
+
+    @staticmethod
+    def configured() -> bool:
+        import shutil
+        return bool(os.environ.get("JACK_SF_ORG")) and shutil.which("sf") is not None
+
+    def _sf(self, *args: str, timeout: int = 150) -> dict:
+        import json
+        import subprocess
+        p = subprocess.run(["sf", "agent", "preview", *args, "--target-org", self.org,
+                            "--api-name", self.API_NAME, "--json"],
+                           capture_output=True, text=True, timeout=timeout)
+        try:
+            out = json.loads(p.stdout or "{}")
+        except ValueError:
+            out = {}
+        if p.returncode != 0 or out.get("status", 1) != 0:
+            raise RuntimeError(out.get("message") or (p.stderr or p.stdout)[-300:] or "sf agent preview failed")
+        return out["result"]
+
+    def start(self) -> dict:
+        return {"session_id": self._sf("start", timeout=60)["sessionId"], "greeting": ""}
+
+    def send(self, session_id: str, text: str) -> str:
+        r = self._sf("send", "--session-id", session_id, "--utterance", text)
+        return "\n\n".join(m["message"] for m in r.get("messages", []) if m.get("message"))
+
+    def end(self, session_id: str) -> None:
+        self._sf("end", "--session-id", session_id, timeout=30)
