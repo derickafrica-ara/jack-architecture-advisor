@@ -146,6 +146,11 @@ public with sharing class JackAdvisorService {
         String path = url == null ? '' : url.substringAfter('://').substringAfter('/').substringBefore('?');
         List<String> parts = new List<String>();
         for (String p : path.split('/')) { if (String.isNotBlank(p)) { parts.add(p); } }
+        // index.html, default.aspx and the like say nothing: use the folder name instead.
+        while (parts.size() > 1 && new Set<String>{ 'default', 'index', 'home', 'main' }
+                .contains(parts[parts.size() - 1].substringBeforeLast('.').toLowerCase())) {
+            parts.remove(parts.size() - 1);
+        }
         if (parts.isEmpty()) { return 'Source'; }
         String last = parts[parts.size() - 1].substringBeforeLast('.').replace('-', ' ').replace('_', ' ').normalizeSpace();
         return String.isBlank(last) ? 'Source' : last.capitalize();

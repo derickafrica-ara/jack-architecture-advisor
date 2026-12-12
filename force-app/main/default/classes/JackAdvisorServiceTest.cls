@@ -78,6 +78,8 @@ private class JackAdvisorServiceTest {
         System.assertEquals('2020 112', JackAdvisorService.sourceLabel('SEC.gov', 'https://www.sec.gov/newsroom/press-releases/2020-112'));
         System.assertEquals('34 88880', JackAdvisorService.sourceLabel('VerDate Mar<15>2010 20:26 Jun 07', 'https://www.sec.gov/files/rules/34-88880.pdf'));
         System.assertEquals('Source', JackAdvisorService.sourceLabel('', 'https://sec.gov'));
+        System.assertEquals('Salesforce Unveils Zero Copy', JackAdvisorService.sourceLabel('Default',
+            'https://investor.salesforce.com/news/2024/Salesforce-Unveils-Zero-Copy/default.aspx'));
     }
 
     @IsTest

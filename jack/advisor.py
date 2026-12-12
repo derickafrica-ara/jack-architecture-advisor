@@ -69,6 +69,8 @@ def source_label(title: str | None, url: str) -> str:
         return t
     path = url.split("://", 1)[-1].partition("/")[2].split("?")[0]
     parts = [p for p in path.split("/") if p]
+    while len(parts) > 1 and parts[-1].rsplit(".", 1)[0].lower() in {"default", "index", "home", "main"}:
+        parts.pop()  # index.html, default.aspx say nothing: use the folder name
     if not parts:
         return "Source"
     last = parts[-1].rsplit(".", 1)[0] if "." in parts[-1] else parts[-1]

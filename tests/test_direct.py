@@ -38,6 +38,8 @@ def test_source_label_matches_apex_rule():
     assert advisor.source_label("SEC.gov", "https://www.sec.gov/newsroom/press-releases/2020-112") == "2020 112"
     assert advisor.source_label("VerDate Mar<15>2010 20:26", "https://www.sec.gov/files/rules/34-88880.pdf") == "34 88880"
     assert advisor.source_label("", "https://sec.gov") == "Source"
+    assert advisor.source_label("Default", "https://investor.salesforce.com/news/2024/Salesforce-Unveils-Zero-Copy/default.aspx") \
+        == "Salesforce Unveils Zero Copy"
 
 
 def test_masked_cli_token_is_rejected():
