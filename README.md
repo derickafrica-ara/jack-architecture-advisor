@@ -61,7 +61,9 @@ Open **http://localhost:8010**, click Jack's bubble or one of the constraint car
 
 Ask anything else and Jack reasons from the baseline architecture instead (live paths only).
 
-![Jack answering the Ratings constraint](docs/img/jack-answer.png)
+![Jack for Architecture](docs/img/jack-hero.png)
+
+![Jack redrawing the blueprint for the Snowflake constraint](docs/img/jack-studio.png)
 
 ---
 
@@ -71,7 +73,7 @@ Ask anything else and Jack reasons from the baseline architecture instead (live 
 | --- | --- |
 | `playbook/` | The source of Jack's knowledge: `baseline.yaml` (the architecture, trust boundaries, ADRs and exit criteria), `constraints.yaml` (eight prepared constraints: the three chosen for the panel plus five rehearsed changes from the plan, every claim tagged) and `system_prompt.md` (the answer format). |
 | `force-app/` | The Salesforce side: the `Research with Claude` Apex action and its tests, the playbook as a static resource, the model settings as Custom Metadata, the `Anthropic_API` Named and External Credentials, a least-privilege permission set, and the agent (`Jack_Architecture_Advisor`, Agent Script). |
-| `web/` | The chat page: launcher bubble, teaser, quick replies, tag chips, sources. Jack's avatar is Derick's own photo. |
+| `web/` | "Jack for Architecture": a hero page with Jack and his crew (Dot for data, Link for integration, Warden for trust, Orbit for models), then a full-screen studio with the conversation on the left and a live blueprint on the right that lights up what changes, what stays and the new risk. Jack is an original animated robot drawn in SVG (`web/crew.js`), so it runs offline; Derick's photo is the human architect on call. |
 | `server/` + `jack/` | A small FastAPI proxy that keeps secrets out of the browser and picks the path: Salesforce Agent API, Apex REST (if the org can't run agents), Claude direct, or offline. |
 | `tests/` | 35 tests: every claim tagged, every Fact sourced, the matcher, the offline format, the server's fallback, Python and Apex in step, no keys in the repo. |
 | `scripts/` | `org_key.sh` stores your Anthropic key in the org with hidden input; `build_playbook.py` regenerates the static resource; the Apex reserved-word check from the trust-gate repo. |
