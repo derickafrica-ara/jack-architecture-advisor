@@ -29,9 +29,17 @@ if [ -z "$SVC_PS" ]; then
   exit 1
 fi
 
+# Already assigned counts as done: the trust-gate fix may have assigned the Agentforce set to this user.
 for ps in Jack_Advisor_Agent "$SVC_PS"; do
-  out="$(sf org assign permset --name "$ps" --target-org "$ORG" --on-behalf-of "$USER_NAME" 2>&1)" || true
-  if echo "$out" | grep -qiE "success|duplicate|already"; then echo "  $ps: assigned"; else echo "$out" >&2; exit 1; fi
+  have="$(q "SELECT Id FROM PermissionSetAssignment WHERE Assignee.Username = '$USER_NAME' AND PermissionSet.Name = '$ps' LIMIT 1" | field Id)"
+  if [ -n "$have" ]; then echo "  $ps: already assigned"; continue; fi
+  if out="$(sf org assign permset --name "$ps" --target-org "$ORG" --on-behalf-of "$USER_NAME" 2>&1)"; then
+    echo "  $ps: assigned"
+  elif echo "$out" | grep -qiE "duplicate|already"; then
+    echo "  $ps: already assigned"
+  else
+    echo "$out" >&2; exit 1
+  fi
 done
 
 if grep -q UPDATE_WITH_YOUR_DEFAULT_AGENT_USER "$AGENT_FILE"; then
