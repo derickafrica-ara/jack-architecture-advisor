@@ -18,7 +18,8 @@
    "0002 MDM parent gates fuzzy matching",
    "0003 Ambiguity guard",
    "0004 Enforce trust in data, not in the prompt",
-   "0005 One gate, any model"
+   "0005 One gate, any model",
+   "0006 Data Cloud One with a dedicated home org"
   ],
   "components": [
    {
@@ -71,11 +72,24 @@
     "zone": "customer"
    },
    {
-    "claim": "One home org with the four division orgs as companion orgs through Data Cloud One. Each division keeps a data space; an enterprise data space holds the unified profile and governed cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.",
-    "name": "Data 360 home org",
-    "owns": "Ingestion, identity resolution, ambiguity guard, data graph, audit",
-    "source": "Salesforce Data 360 help (Data Cloud One, identity resolution)",
+    "claim": "One dedicated home org (not any division's org) with the four division orgs as companion orgs through Data Cloud One (ADR 0006). Only the home org ingests and unifies; companions see the data spaces shared with them. Each division keeps a data space, and a buyer_recognition data space holds only the allowlisted cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.",
+    "name": "Data 360 dedicated home org",
+    "owns": "Ingestion, identity resolution, ambiguity guard, data graph, Snowflake zero copy, audit",
+    "source": "https://architect.salesforce.com/decision-guides/data-360-provisioning",
     "tag": "Fact",
+    "zone": "salesforce"
+   },
+   {
+    "claim": "With separate instances each runs its own identity resolution, so no unified profile spans orgs; Data 360 to Data 360 sharing is object-level by reference, tags are not shared, and Salesforce calls it a federation strategy, not a replacement for Data Cloud One.",
+    "name": "Why not four Data 360s with sharing",
+    "source": "https://architect.salesforce.com/decision-guides/data-360-provisioning",
+    "tag": "Fact",
+    "zone": "salesforce"
+   },
+   {
+    "claim": "Salesforce's default is to reuse a major org as home and create a new one only when governance or compliance requires it. The Ratings firewall is that reason - a neutral home org means no division org hosts another division's data. Cost - one more org and a slower Phase 0.",
+    "name": "Why a dedicated home org",
+    "tag": "Assumption",
     "zone": "salesforce"
    },
    {
@@ -433,6 +447,11 @@
     {
      "tag": "Assumption",
      "text": "Which Data 360 features and models are available in each EU region must be confirmed with Salesforce for the contract's start date."
+    },
+    {
+     "source": "https://architect.salesforce.com/decision-guides/data-360-provisioning",
+     "tag": "Fact",
+     "text": "Data 360 to Data 360 sharing shares objects by reference between separate instances, but each instance runs its own identity resolution, so unified profiles do not span regions."
     }
    ],
    "key": "EU_RESIDENCY",
@@ -451,7 +470,7 @@
     "schrems"
    ],
    "new_risk": "A buyer who works in both regions is recognized in one and a stranger in the other. Mitigation: say so in the outcome targets, and use account-level context.",
-   "recommendation": "Run a second Data 360 home org in an EU region for EU buyers, keep identity resolution and grounding inside that region, and share only consented, field-limited signals across regions.",
+   "recommendation": "Run a second Data 360 home org in an EU region for EU buyers, keep identity resolution and grounding inside that region, and share only consented, field-limited signals across regions through Data 360 to Data 360 sharing. This is the one case where home-to-home sharing beats one home org.",
    "stays": [
     {
      "tag": "Synthetic",

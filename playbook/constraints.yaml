@@ -159,7 +159,8 @@ constraints:
       "is this a known customer?", and gets a yes or no. The file itself never leaves the room.
     recommendation: >-
       Run a second Data 360 home org in an EU region for EU buyers, keep identity resolution and
-      grounding inside that region, and share only consented, field-limited signals across regions.
+      grounding inside that region, and share only consented, field-limited signals across regions
+      through Data 360 to Data 360 sharing. This is the one case where home-to-home sharing beats one home org.
     changes:
       - text: A second Data 360 home org in an EU region holds EU visitors' profiles; EU division data streams land there.
         tag: Assumption
@@ -182,6 +183,9 @@ constraints:
     facts:
       - text: Which Data 360 features and models are available in each EU region must be confirmed with Salesforce for the contract's start date.
         tag: Assumption
+      - text: Data 360 to Data 360 sharing shares objects by reference between separate instances, but each instance runs its own identity resolution, so unified profiles do not span regions.
+        tag: Fact
+        source: https://architect.salesforce.com/decision-guides/data-360-provisioning
 
   - key: BUDGET_HALVED
     title: The budget is cut in half

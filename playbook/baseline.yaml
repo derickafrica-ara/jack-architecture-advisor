@@ -50,12 +50,21 @@ components:
     claim: SEC Rule 17g-5(c)(8) bars rating analysts from taking part in, or being influenced by, sales and marketing.
     tag: Fact
     source: SEC Rule 17g-5
-  - name: Data 360 home org
+  - name: Data 360 dedicated home org
     zone: salesforce
-    owns: Ingestion, identity resolution, ambiguity guard, data graph, audit
-    claim: One home org with the four division orgs as companion orgs through Data Cloud One. Each division keeps a data space; an enterprise data space holds the unified profile and governed cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.
+    owns: Ingestion, identity resolution, ambiguity guard, data graph, Snowflake zero copy, audit
+    claim: One dedicated home org (not any division's org) with the four division orgs as companion orgs through Data Cloud One (ADR 0006). Only the home org ingests and unifies; companions see the data spaces shared with them. Each division keeps a data space, and a buyer_recognition data space holds only the allowlisted cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.
     tag: Fact
-    source: Salesforce Data 360 help (Data Cloud One, identity resolution)
+    source: https://architect.salesforce.com/decision-guides/data-360-provisioning
+  - name: Why not four Data 360s with sharing
+    zone: salesforce
+    claim: With separate instances each runs its own identity resolution, so no unified profile spans orgs; Data 360 to Data 360 sharing is object-level by reference, tags are not shared, and Salesforce calls it a federation strategy, not a replacement for Data Cloud One.
+    tag: Fact
+    source: https://architect.salesforce.com/decision-guides/data-360-provisioning
+  - name: Why a dedicated home org
+    zone: salesforce
+    claim: Salesforce's default is to reuse a major org as home and create a new one only when governance or compliance requires it. The Ratings firewall is that reason - a neutral home org means no division org hosts another division's data. Cost - one more org and a slower Phase 0.
+    tag: Assumption
   - name: Division orgs (4)
     zone: salesforce
     owns: Leads, opportunities, accounts per division
@@ -99,3 +108,4 @@ adrs:
   - "0003 Ambiguity guard"
   - "0004 Enforce trust in data, not in the prompt"
   - "0005 One gate, any model"
+  - "0006 Data Cloud One with a dedicated home org"
