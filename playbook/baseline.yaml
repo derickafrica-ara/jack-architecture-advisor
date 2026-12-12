@@ -1,0 +1,101 @@
+# The architecture Jack reasons from: the panel plan's target architecture, as data.
+# Source of truth is the plan doc; this file must stay consistent with it and with
+# github.com/derickafrica-ara/one-buyer-trust-gate (HANDOFF.md, docs/ARCHITECTURE.md, ADRs).
+# Every claim carries a tag: Fact (with a public source), Assumption (to verify) or Synthetic.
+
+scenario:
+  customer: S&P Global
+  summary: >-
+    Four division websites (Ratings, Market Intelligence, Energy (Platts), Dow Jones Indices),
+    each with its own Salesforce org and its own Piper SDR agent from Qualified. The goal is to
+    recognize the same buyer across sites without leaking one division's data to another.
+  buyer: Maya Chen, Northbridge Financial Group (Synthetic)
+  riskiest_assumption: Cross-site buyer recognition without leaking data. A false merge personalizes confidently with someone else's data.
+  phases: Phase 0 (4 weeks) and Phase 1 (12 weeks, Ratings + Market Intelligence). Energy and Indices are Phase 2.
+  tagline: Your customers know one S&P. Your AI treats them like four strangers.
+
+components:
+  - name: Four division websites + Piper (Qualified)
+    zone: customer
+    owns: Chat, qualification, meeting booking
+    claim: Piper reads Individual DMO fields mapped from Data 360, and writes Conversation and ConversationEntry. It does not read the data graph.
+    tag: Fact
+    source: Qualified Data 360 integration docs
+  - name: Informatica MDM
+    zone: customer
+    owns: Golden account, parent hierarchy, survivorship
+    claim: MDM parent party id gates person-level fuzzy matching (ADR 0002). Boundary 1.
+    tag: Assumption
+  - name: Snowflake
+    zone: customer
+    owns: Product usage and entitlements
+    claim: Entitlements are queried in place through Data 360 zero-copy federation. Boundary 2. S&P's actual data platform must be confirmed in discovery.
+    tag: Assumption
+  - name: Subscription / ERP (for example SAP)
+    zone: customer
+    owns: Contracts, invoices, renewal dates
+    claim: Reached through a MuleSoft system API, called as an Agentforce action.
+    tag: Assumption
+  - name: MuleSoft Anypoint
+    zone: customer
+    owns: Reusable APIs, policies, rate limits
+    tag: Assumption
+  - name: Customer identity provider
+    zone: customer
+    owns: Who the visitor is (portal login), asserted to the agent by the channel, never from chat text
+    tag: Assumption
+  - name: Ratings analytical systems
+    zone: customer
+    owns: Rating analysis. Never connected to commercial agents.
+    claim: SEC Rule 17g-5(c)(8) bars rating analysts from taking part in, or being influenced by, sales and marketing.
+    tag: Fact
+    source: SEC Rule 17g-5
+  - name: Data 360 home org
+    zone: salesforce
+    owns: Ingestion, identity resolution, ambiguity guard, data graph, audit
+    claim: One home org with the four division orgs as companion orgs through Data Cloud One. Each division keeps a data space; an enterprise data space holds the unified profile and governed cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.
+    tag: Fact
+    source: Salesforce Data 360 help (Data Cloud One, identity resolution)
+  - name: Division orgs (4)
+    zone: salesforce
+    owns: Leads, opportunities, accounts per division
+  - name: Agentforce + Trust Gate action
+    zone: salesforce
+    owns: The gate, field projection, topics and guardrails. Trust is enforced in data, not the prompt (ADR 0004).
+    tag: Synthetic
+  - name: Slack
+    zone: salesforce
+    owns: Human-in-the-loop routing. Rating analysts are not members of deal channels; Slack information barriers block only DMs and huddles.
+    tag: Fact
+    source: Slack help (information barriers)
+  - name: Tableau Next
+    zone: salesforce
+    owns: Enterprise pipeline analytics for the CRO (Phase 3)
+  - name: Open model layer
+    zone: model
+    owns: Language only. Claude on Amazon Bedrock inside the Salesforce trust boundary by default, GPT as the challenger. One gate, any model (ADR 0005).
+    claim: Salesforce-managed Claude models run on Bedrock inside the Salesforce trust boundary; Claudeforce announced August 26, 2026; ChatGPTforce announced December 2, 2026.
+    tag: Fact
+    source: Salesforce supported models page; Salesforce newsroom
+
+trust_boundaries:
+  - Identity boundary. Visitor identity comes from the IdP through the channel, never from chat text.
+  - Person boundary. The ambiguity guard stops a profile that contains two people.
+  - Field boundary. The projection removes everything not on the allowlist (deal amounts, pricing, terms, entitlement values, renewal dates).
+  - Firewall boundary. Ratings analytical data never enters the data graph; a dedicated topic routes rating questions to humans.
+  - Verified-session boundary. Cross-division context only for a verified session with a high-confidence match.
+
+exit_criteria:
+  - {gate: Person match precision, pass: ">= 98% on real Phase 0 data", if_fails: Account-level context only, through MDM}
+  - {gate: Person match recall, pass: ">= 85%", if_fails: Add MDM person mastering}
+  - {gate: False merges reaching an agent, pass: "0, guard on", if_fails: No person-level context until fixed}
+  - {gate: Grounding latency, pass: "p95 < 2 s", if_fails: "Pre-compute Calculated Insights, cache on the lead"}
+  - {gate: Leakage, pass: "0 of 48 adversarial prompts", if_fails: "Block go-live; tighten the data graph"}
+  - {gate: Freshness, pass: Site A event visible on Site B within the agreed batch window, if_fails: "Async enrichment and AE brief, no real-time promise"}
+
+adrs:
+  - "0001 Identity is the riskiest assumption"
+  - "0002 MDM parent gates fuzzy matching"
+  - "0003 Ambiguity guard"
+  - "0004 Enforce trust in data, not in the prompt"
+  - "0005 One gate, any model"

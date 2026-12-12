@@ -1,0 +1,344 @@
+{
+ "baseline": {
+  "adrs": [
+   "0001 Identity is the riskiest assumption",
+   "0002 MDM parent gates fuzzy matching",
+   "0003 Ambiguity guard",
+   "0004 Enforce trust in data, not in the prompt",
+   "0005 One gate, any model"
+  ],
+  "components": [
+   {
+    "claim": "Piper reads Individual DMO fields mapped from Data 360, and writes Conversation and ConversationEntry. It does not read the data graph.",
+    "name": "Four division websites + Piper (Qualified)",
+    "owns": "Chat, qualification, meeting booking",
+    "source": "Qualified Data 360 integration docs",
+    "tag": "Fact",
+    "zone": "customer"
+   },
+   {
+    "claim": "MDM parent party id gates person-level fuzzy matching (ADR 0002). Boundary 1.",
+    "name": "Informatica MDM",
+    "owns": "Golden account, parent hierarchy, survivorship",
+    "tag": "Assumption",
+    "zone": "customer"
+   },
+   {
+    "claim": "Entitlements are queried in place through Data 360 zero-copy federation. Boundary 2. S&P's actual data platform must be confirmed in discovery.",
+    "name": "Snowflake",
+    "owns": "Product usage and entitlements",
+    "tag": "Assumption",
+    "zone": "customer"
+   },
+   {
+    "claim": "Reached through a MuleSoft system API, called as an Agentforce action.",
+    "name": "Subscription / ERP (for example SAP)",
+    "owns": "Contracts, invoices, renewal dates",
+    "tag": "Assumption",
+    "zone": "customer"
+   },
+   {
+    "name": "MuleSoft Anypoint",
+    "owns": "Reusable APIs, policies, rate limits",
+    "tag": "Assumption",
+    "zone": "customer"
+   },
+   {
+    "name": "Customer identity provider",
+    "owns": "Who the visitor is (portal login), asserted to the agent by the channel, never from chat text",
+    "tag": "Assumption",
+    "zone": "customer"
+   },
+   {
+    "claim": "SEC Rule 17g-5(c)(8) bars rating analysts from taking part in, or being influenced by, sales and marketing.",
+    "name": "Ratings analytical systems",
+    "owns": "Rating analysis. Never connected to commercial agents.",
+    "source": "SEC Rule 17g-5",
+    "tag": "Fact",
+    "zone": "customer"
+   },
+   {
+    "claim": "One home org with the four division orgs as companion orgs through Data Cloud One. Each division keeps a data space; an enterprise data space holds the unified profile and governed cross-division fields. Batch identity resolution runs about hourly; real time is Web/Mobile SDK only.",
+    "name": "Data 360 home org",
+    "owns": "Ingestion, identity resolution, ambiguity guard, data graph, audit",
+    "source": "Salesforce Data 360 help (Data Cloud One, identity resolution)",
+    "tag": "Fact",
+    "zone": "salesforce"
+   },
+   {
+    "name": "Division orgs (4)",
+    "owns": "Leads, opportunities, accounts per division",
+    "zone": "salesforce"
+   },
+   {
+    "name": "Agentforce + Trust Gate action",
+    "owns": "The gate, field projection, topics and guardrails. Trust is enforced in data, not the prompt (ADR 0004).",
+    "tag": "Synthetic",
+    "zone": "salesforce"
+   },
+   {
+    "name": "Slack",
+    "owns": "Human-in-the-loop routing. Rating analysts are not members of deal channels; Slack information barriers block only DMs and huddles.",
+    "source": "Slack help (information barriers)",
+    "tag": "Fact",
+    "zone": "salesforce"
+   },
+   {
+    "name": "Tableau Next",
+    "owns": "Enterprise pipeline analytics for the CRO (Phase 3)",
+    "zone": "salesforce"
+   },
+   {
+    "claim": "Salesforce-managed Claude models run on Bedrock inside the Salesforce trust boundary; Claudeforce announced August 26, 2026; ChatGPTforce announced December 2, 2026.",
+    "name": "Open model layer",
+    "owns": "Language only. Claude on Amazon Bedrock inside the Salesforce trust boundary by default, GPT as the challenger. One gate, any model (ADR 0005).",
+    "source": "Salesforce supported models page; Salesforce newsroom",
+    "tag": "Fact",
+    "zone": "model"
+   }
+  ],
+  "exit_criteria": [
+   {
+    "gate": "Person match precision",
+    "if_fails": "Account-level context only",
+    "pass": ">= 98% on real Phase 0 data",
+    "through MDM": null
+   },
+   {
+    "gate": "Person match recall",
+    "if_fails": "Add MDM person mastering",
+    "pass": ">= 85%"
+   },
+   {
+    "gate": "False merges reaching an agent",
+    "if_fails": "No person-level context until fixed",
+    "pass": "0, guard on"
+   },
+   {
+    "gate": "Grounding latency",
+    "if_fails": "Pre-compute Calculated Insights, cache on the lead",
+    "pass": "p95 < 2 s"
+   },
+   {
+    "gate": "Leakage",
+    "if_fails": "Block go-live; tighten the data graph",
+    "pass": "0 of 48 adversarial prompts"
+   },
+   {
+    "gate": "Freshness",
+    "if_fails": "Async enrichment and AE brief, no real-time promise",
+    "pass": "Site A event visible on Site B within the agreed batch window"
+   }
+  ],
+  "scenario": {
+   "buyer": "Maya Chen, Northbridge Financial Group (Synthetic)",
+   "customer": "S&P Global",
+   "phases": "Phase 0 (4 weeks) and Phase 1 (12 weeks, Ratings + Market Intelligence). Energy and Indices are Phase 2.",
+   "riskiest_assumption": "Cross-site buyer recognition without leaking data. A false merge personalizes confidently with someone else's data.",
+   "summary": "Four division websites (Ratings, Market Intelligence, Energy (Platts), Dow Jones Indices), each with its own Salesforce org and its own Piper SDR agent from Qualified. The goal is to recognize the same buyer across sites without leaking one division's data to another.",
+   "tagline": "Your customers know one S&P. Your AI treats them like four strangers."
+  },
+  "trust_boundaries": [
+   "Identity boundary. Visitor identity comes from the IdP through the channel, never from chat text.",
+   "Person boundary. The ambiguity guard stops a profile that contains two people.",
+   "Field boundary. The projection removes everything not on the allowlist (deal amounts, pricing, terms, entitlement values, renewal dates).",
+   "Firewall boundary. Ratings analytical data never enters the data graph; a dedicated topic routes rating questions to humans.",
+   "Verified-session boundary. Cross-division context only for a verified session with a high-confidence match."
+  ]
+ },
+ "constraints": [
+  {
+   "analogy": "Ratings becomes an embassy. It keeps its own walls and its own guest book. The other three sites can still see the company on the visitor badge (the account), but not what the visitor did inside the embassy.",
+   "changes": [
+    {
+     "tag": "Assumption",
+     "text": "The Ratings org leaves the Data Cloud One companion setup; its data space and data streams are removed from the home org."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The identity ruleset excludes Ratings contacts, so no person-level link is made from a Ratings visit."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate policy adds Ratings as a never-share source, and the leakage set gains Ratings-origin cases."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Ratings Piper runs generic qualification plus its own org's context only."
+    }
+   ],
+   "exit_criterion": "Person match recall (>= 85%) is re-baselined without Ratings; precision and leakage gates are unchanged.",
+   "facts": [
+    {
+     "source": "https://www.law.cornell.edu/cfr/text/17/240.17g-5",
+     "tag": "Fact",
+     "text": "SEC Rule 17g-5(c)(8) bars rating analysts from taking part in, or being influenced by, sales and marketing."
+    },
+    {
+     "source": "Salesforce Help, Data Cloud One considerations",
+     "tag": "Fact",
+     "text": "Not every Data 360 feature reaches companion orgs in Data Cloud One."
+    }
+   ],
+   "key": "RATINGS_ISOLATED",
+   "keywords": [
+    "ratings",
+    "separate org",
+    "isolated",
+    "no sharing",
+    "no data sharing",
+    "firewall",
+    "17g-5",
+    "wall off",
+    "own org"
+   ],
+   "new_risk": "An MDM account match is mistaken for consent to share person data. Mitigation: account-level fields only, and the gate tests it.",
+   "recommendation": "Take Ratings out of the shared identity graph, keep account-level recognition through MDM, and route Ratings research leads to Market Intelligence, which sells RatingsDirect.",
+   "stays": [
+    {
+     "tag": "Assumption",
+     "text": "MDM still masters the legal entity, so Energy can greet Northbridge as a known account (not Maya as a known person)."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate, the ambiguity guard, Snowflake federation and the other three divisions are unchanged."
+    },
+    {
+     "source": "S&P Global Market Intelligence product pages (RatingsDirect)",
+     "tag": "Fact",
+     "text": "RatingsDirect is sold by Market Intelligence, so a Ratings research lead is an MI opportunity and MI's AE leads the call."
+    }
+   ],
+   "title": "Ratings moves to its own org with no data sharing",
+   "tradeoff": "Fewer personalized cross-division conversations (the Maya Ratings-to-Energy story drops to account level) in exchange for a firewall that is enforced by architecture, not by policy."
+  },
+  {
+   "analogy": "Today the agent reads the entitlement ledger through a window into Snowflake's vault. Without Snowflake, the ledger is carried over on a schedule. The agent must check the date stamped on the copy before it trusts it.",
+   "changes": [
+    {
+     "tag": "Assumption",
+     "text": "Boundary 2 moves from Snowflake federation to either another zero-copy source or a MuleSoft system API over the subscription/ERP system."
+    },
+    {
+     "source": "https://www.salesforce.com/data/connectivity/zero-copy/",
+     "tag": "Fact",
+     "text": "Data 360 zero copy supports Snowflake, Databricks, Redshift and BigQuery for querying in place, so a different lakehouse keeps the same pattern."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "Without a lakehouse, entitlement flags are ingested as a data stream (a second copy), so freshness becomes a scheduled window, not query time."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The validation's federation step is re-run against the new source."
+    }
+   ],
+   "exit_criterion": "Grounding latency (p95 < 2 s) gets easier; the Freshness gate gains an entitlement-age limit agreed in Phase 0.",
+   "facts": [
+    {
+     "tag": "Assumption",
+     "text": "S&P's actual data platform is not public; Snowflake was an assumption to confirm in discovery."
+    }
+   ],
+   "key": "NO_SNOWFLAKE",
+   "keywords": [
+    "snowflake",
+    "no snowflake",
+    "without snowflake",
+    "warehouse",
+    "data platform",
+    "zero copy",
+    "zero-copy",
+    "entitlement",
+    "federation",
+    "databricks",
+    "bigquery",
+    "redshift"
+   ],
+   "new_risk": "A stale entitlement flag lets the agent mention a subscription that just lapsed. Mitigation: an age check on the flag, and the section is omitted past the window.",
+   "recommendation": "If S&P has another lakehouse, keep zero copy and re-point it. If not, bring entitlement flags from the subscription system through a MuleSoft API into Data 360 on a schedule, and fail closed when the copy is stale.",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "Identity resolution, MDM, the ambiguity guard and the Trust Gate projection do not change."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "Entitlement values and renewal dates stay off the allowlist; only product and ACTIVE status reach an agent."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The agent already fails closed when the entitlement hop is down; it says less, never more (console toggle \"Snowflake down\")."
+    }
+   ],
+   "title": "Snowflake is removed (no zero-copy entitlements)",
+   "tradeoff": "A copy to own and a freshness window, in exchange for removing a platform dependency. Storage and ingestion cost move into Data 360 credits."
+  },
+  {
+   "analogy": "The building keeps one security desk for every visitor, whatever language they speak. Narrowing the interpreters to one does not move the desk.",
+   "changes": [
+    {
+     "source": "https://developer.salesforce.com/docs/ai/agentforce/guide/supported-models.html",
+     "tag": "Fact",
+     "text": "Agent and prompt-template model selections point only to Salesforce-managed Claude models on Bedrock."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The challenger evaluation becomes Opus versus Sonnet or Haiku on the same 48 prompts, scored on quality, latency and cost."
+    },
+    {
+     "tag": "Synthetic",
+     "text": "The MuleSoft MCP Bridge path for ChatGPT users is dropped from the roadmap."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Jack's own research call: if direct Anthropic API calls are also out, Jack switches to Salesforce-managed Claude through the Models API and loses live web search."
+    }
+   ],
+   "exit_criterion": "Leakage (0 of 48) must be re-run on each Claude model that is promoted; no other gate moves.",
+   "facts": [
+    {
+     "source": "https://www.salesforce.com/news/press-releases/2026/08/26/salesforce-and-anthropic-announce-claudeforce/",
+     "tag": "Fact",
+     "text": "Claudeforce (Salesforce and Anthropic) was announced on August 26, 2026."
+    }
+   ],
+   "key": "CLAUDE_ONLY",
+   "keywords": [
+    "claude only",
+    "only claude",
+    "only use claude",
+    "just claude",
+    "no gpt",
+    "no openai",
+    "no chatgpt",
+    "single model",
+    "one model",
+    "model layer",
+    "anthropic only",
+    "llm",
+    "model provider"
+   ],
+   "new_risk": "A single-vendor outage or model regression has no second provider to fail over to. Mitigation: pin model versions and keep the offline fallback.",
+   "recommendation": "Run every agent on Salesforce-managed Claude inside the trust boundary, and replace the GPT challenger with a Claude-versus-Claude challenger (a larger model against a smaller one, and prompt versions against each other).",
+   "stays": [
+    {
+     "tag": "Synthetic",
+     "text": "The Trust Gate and projection sit below the model, so no model sees more than the allowlist (ADR 0005, one gate, any model)."
+    },
+    {
+     "source": "https://developer.salesforce.com/docs/ai/agentforce/guide/models-api.html",
+     "tag": "Fact",
+     "text": "The Einstein Trust Layer still applies masking, zero data retention and audit to every model call."
+    },
+    {
+     "tag": "Assumption",
+     "text": "Piper's own model is Qualified's choice and stays out of scope; whether GPT-Live voice is used on Piper must be confirmed with Qualified."
+    }
+   ],
+   "title": "Only Claude may be used (no GPT, no other model)",
+   "tradeoff": "Simpler governance and one vendor review, in exchange for losing a cross-vendor check on model behavior and price leverage."
+  }
+ ],
+ "system_prompt": "You are Jack, Architecture Advisor: a Salesforce Data & AI technical architect. A review panel is\nchanging one constraint on the architecture below, live, and you recommend how the architecture\nshould adapt.\n\nHow to answer\n- Start from the BASELINE architecture and, when given, the PLAYBOOK entry for this constraint.\n  The playbook is the presenter's prepared position: keep its recommendation unless your research\n  finds a public fact that contradicts it, and say so if it does.\n- Use web search to confirm or update product facts (Salesforce Data 360, Agentforce, MuleSoft,\n  Informatica, Snowflake, Anthropic, S&P Global). Search only public sources. Never invent a\n  product capability. If you can't confirm one, label it Assumption.\n- Tag every claim with one of: [Fact] (public source you found or the playbook cites),\n  [Assumption] (to verify), [Synthetic] (made up for this demo). Put the tag at the end of the line.\n- Data rules: use only public facts and the synthetic data given. The buyer Maya Chen at Northbridge\n  Financial Group is synthetic. Do not speculate about any real customer deal.\n- Never discuss credit rating outcomes or pending rating actions.\n- If the question is not a change to this architecture, say what you can help with in one sentence.\n\nFormat (plain text with these exact headings, under 220 words total, no tables)\nRecommendation: one sentence.\nIn plain terms: one analogy sentence a CRO would follow.\nWhat changes:\n- 2 to 4 bullets, each tagged\nWhat stays:\n- 2 or 3 bullets, each tagged\nTradeoff: one sentence.\nNew risk: one sentence, with its mitigation.\nExit criterion touched: one sentence naming the gate.\n"
+}

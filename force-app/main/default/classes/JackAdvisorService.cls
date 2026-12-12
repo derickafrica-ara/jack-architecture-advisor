@@ -1,0 +1,148 @@
+/**
+ * Calls Claude through the Anthropic Messages API, using the web search tool and Jack's playbook.
+ * The API key is injected by the Anthropic_API Named Credential (x-api-key header from the
+ * External Credential); it never appears in Apex, in a prompt, or in a log line.
+ */
+public with sharing class JackAdvisorService {
+
+    public class Answer {
+        public String text;
+        public String sources = '';
+        public String constraintKey;
+        public String mode;      // CLAUDE or OFFLINE_PLAYBOOK
+        public String error;
+        public String model;
+    }
+
+    public class Settings {
+        public String model = 'claude-opus-5-5';
+        public String effort = 'low';
+        public Integer maxSearches = 3;
+        public Integer maxTokens = 4000;
+        public Integer timeoutMs = 110000;
+    }
+
+    @TestVisible
+    static Settings settings() {
+        Settings s = new Settings();
+        Jack_Advisor_Setting__mdt row = Jack_Advisor_Setting__mdt.getInstance('Default');
+        if (row != null) {
+            if (String.isNotBlank(row.Model__c)) { s.model = row.Model__c; }
+            if (String.isNotBlank(row.Effort__c)) { s.effort = row.Effort__c; }
+            if (row.Max_Searches__c != null) { s.maxSearches = row.Max_Searches__c.intValue(); }
+            if (row.Max_Tokens__c != null) { s.maxTokens = row.Max_Tokens__c.intValue(); }
+            if (row.Timeout_Ms__c != null) { s.timeoutMs = Math.min(120000, row.Timeout_Ms__c.intValue()); }
+        }
+        return s;
+    }
+
+    /** Same shape as jack/advisor.py user_message(). */
+    public static String buildUserMessage(String question, Map<String, Object> entry) {
+        List<String> parts = new List<String>{ 'BASELINE:', JSON.serialize(JackPlaybook.baseline()) };
+        if (entry != null) {
+            parts.addAll(new List<String>{ '', 'PLAYBOOK ENTRY:', JSON.serialize(entry) });
+        } else {
+            parts.addAll(new List<String>{ '', 'PLAYBOOK ENTRY: none. Reason from the baseline.' });
+        }
+        parts.addAll(new List<String>{ '', 'QUESTION:', question.trim() });
+        return String.join(parts, '\n');
+    }
+
+    public static Answer advise(String question) {
+        Answer a = new Answer();
+        Map<String, Object> entry = JackPlaybook.match(question);
+        a.constraintKey = entry == null ? null : (String) entry.get('key');
+        Settings s = settings();
+        a.model = s.model;
+
+        List<Object> messages = new List<Object>{
+            new Map<String, Object>{ 'role' => 'user', 'content' => buildUserMessage(question, entry) }
+        };
+        try {
+            Map<String, Object> body = call(s, messages);
+            // A long server-tool turn can pause; send it back once so the server continues it.
+            if (body.get('stop_reason') == 'pause_turn') {
+                messages.add(new Map<String, Object>{ 'role' => 'assistant', 'content' => body.get('content') });
+                body = call(s, messages);
+            }
+            if (body.get('stop_reason') == 'refusal') {
+                a.mode = 'CLAUDE';
+                a.text = 'I can\'t help with that one. Ask me how the architecture should adapt to a change.';
+                return a;
+            }
+            parse(body, a);
+            a.mode = 'CLAUDE';
+            if (String.isBlank(a.text)) { throw new CalloutException('empty answer'); }
+        } catch (Exception e) {
+            a.error = e.getTypeName() + ': ' + e.getMessage().left(200);
+            a.mode = 'OFFLINE_PLAYBOOK';
+            a.text = entry == null
+                ? 'I couldn\'t reach Claude for live research, and this isn\'t one of my prepared constraints. Try one of: Ratings in its own org, no Snowflake, or Claude only.'
+                : JackPlaybook.offlineAnswer(entry);
+        }
+        return a;
+    }
+
+    private static Map<String, Object> call(Settings s, List<Object> messages) {
+        Map<String, Object> payload = new Map<String, Object>{
+            'model' => s.model,
+            'max_tokens' => s.maxTokens,
+            'system' => JackPlaybook.systemPrompt(),
+            'messages' => messages,
+            'output_config' => new Map<String, Object>{ 'effort' => s.effort },
+            'fallbacks' => 'default',
+            'tools' => new List<Object>{
+                new Map<String, Object>{ 'type' => 'web_search_20260318', 'name' => 'web_search', 'max_uses' => s.maxSearches }
+            }
+        };
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:Anthropic_API/v1/messages');
+        req.setMethod('POST');
+        req.setTimeout(s.timeoutMs);
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('anthropic-version', '2023-06-01');
+        req.setHeader('anthropic-beta', 'server-side-fallback-2026-07-01');
+        req.setBody(JSON.serialize(payload));
+        HttpResponse res = new Http().send(req);
+        if (res.getStatusCode() != 200) {
+            throw new CalloutException('Anthropic API returned ' + res.getStatusCode() + ' ' + String.valueOf(res.getBody()).left(160));
+        }
+        return (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+    }
+
+    @TestVisible
+    static void parse(Map<String, Object> body, Answer a) {
+        List<String> text = new List<String>();
+        Map<String, String> sources = new Map<String, String>();
+        for (Object o : (List<Object>) body.get('content')) {
+            Map<String, Object> block = (Map<String, Object>) o;
+            String blockType = (String) block.get('type');
+            if (blockType == 'text') {
+                text.add((String) block.get('text'));
+                Object cites = block.get('citations');
+                if (cites instanceof List<Object>) {
+                    for (Object c : (List<Object>) cites) {
+                        Map<String, Object> cm = (Map<String, Object>) c;
+                        if (cm.get('url') != null && !sources.containsKey((String) cm.get('url'))) {
+                            sources.put((String) cm.get('url'), (String) cm.get('title'));
+                        }
+                    }
+                }
+            } else if (blockType == 'web_search_tool_result' && block.get('content') instanceof List<Object>) {
+                for (Object r : (List<Object>) block.get('content')) {
+                    Map<String, Object> rm = (Map<String, Object>) r;
+                    if (rm.get('url') != null && !sources.containsKey((String) rm.get('url'))) {
+                        sources.put((String) rm.get('url'), (String) rm.get('title'));
+                    }
+                }
+            }
+        }
+        a.text = String.join(text, '').trim();
+        List<String> lines = new List<String>();
+        for (String url : sources.keySet()) {
+            if (lines.size() == 6) { break; }
+            lines.add('- ' + (sources.get(url) == null ? url : sources.get(url)) + ': ' + url);
+        }
+        a.sources = String.join(lines, '\n');
+    }
+}

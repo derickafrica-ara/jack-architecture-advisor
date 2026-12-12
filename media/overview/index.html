@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Jack overview video: one deterministic timeline. render(t) draws the frame at t seconds.
+     Scene lengths live in D; retime them to the ElevenLabs voiceover, then node render.js. -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bg{position:absolute;inset:0;background:radial-gradient(1100px 650px at 80% 115%,rgba(214,0,42,.42),transparent 60%),radial-gradient(900px 500px at 0% -10%,rgba(255,255,255,.05),transparent 60%),#141414}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px}
+.k{font-size:24px;letter-spacing:.24em;font-weight:800;color:#ff2a4f;text-transform:uppercase}
+.h{font-weight:850;letter-spacing:-.03em;line-height:1.03}
+.red{color:#ff1f45}
+.av{position:absolute;border-radius:50%;padding:7px;background:#D6002A;box-shadow:0 30px 80px rgba(214,0,42,.5)}
+.av img{width:100%;height:100%;border-radius:50%;border:6px solid #fff;object-fit:cover;display:block}
+.av i{position:absolute;right:8%;bottom:8%;width:13%;height:13%;border-radius:50%;background:#1DB954;border:6px solid #fff}
+.ring{position:absolute;border-radius:50%;border:4px solid rgba(214,0,42,.6)}
+.chip{display:inline-block;font-size:30px;font-weight:800;padding:12px 22px;border-radius:12px;letter-spacing:.04em}
+.node{position:absolute;width:300px;padding:24px 22px;border-radius:18px;background:rgba(26,26,26,.92);border:3px solid #444;font-size:30px;font-weight:800;text-align:center}
+.node small{display:block;font-size:19px;font-weight:500;color:#aaa;margin-top:8px;line-height:1.3}
+.node.on{border-color:#ff1f45;box-shadow:0 0 50px rgba(255,31,69,.45)}
+.wire{position:absolute;height:5px;background:#ff1f45;transform-origin:0 50%;border-radius:3px;box-shadow:0 0 18px rgba(255,31,69,.6)}
+.cap{position:absolute;left:110px;bottom:90px;font-size:56px;font-weight:850;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.9)}
+.card{position:absolute;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.65)}
+.tagbig{position:absolute;left:180px;width:1560px;display:flex;align-items:center;gap:40px;font-size:44px;font-weight:700}
+.tagbig .t{width:330px;text-align:center;font-size:40px;font-weight:900;letter-spacing:.08em;padding:18px 0;border-radius:14px}
+.tF{background:#fff;color:#1A1A1A}.tA{border:4px solid #ff1f45;color:#ff3b5c}.tS{background:#3a3a3a;color:#e6e6e6}
+.lane{position:absolute;left:220px;width:1480px;height:150px;border-radius:20px;border:3px solid #444;background:rgba(26,26,26,.9);display:flex;align-items:center;padding:0 40px;gap:30px;font-size:42px;font-weight:800}
+.lane small{font-size:24px;color:#aaa;font-weight:500;margin-left:auto}
+.lane .st{width:46px;height:46px;border-radius:50%;flex:none}
+.x{position:absolute;left:220px;height:6px;background:#ff1f45;border-radius:3px;width:1480px}
+</style></head><body>
+
+<!-- S1 constraint changed -->
+<div class="sc" id="s1"><div class="bg"></div><div class="grid"></div>
+ <div class="k" style="position:absolute;left:150px;top:250px" id="s1k">Changed-constraint round</div>
+ <div class="h" style="position:absolute;left:150px;top:310px;font-size:120px;width:1500px" id="s1h">The panel just<br><span class="red">changed the rules.</span></div>
+ <div id="s1c" style="position:absolute;left:150px;top:640px;background:#fff;color:#1A1A1A;border-radius:22px 22px 22px 6px;padding:30px 36px;font-size:44px;font-weight:600;max-width:1300px;box-shadow:0 30px 80px rgba(0,0,0,.5)">"Ratings has to live in its own org, and share nothing."</div>
+</div>
+
+<!-- S2 meet Jack -->
+<div class="sc" id="s2"><div class="bg"></div><div class="grid"></div>
+ <div class="ring" id="s2r" style="left:260px;top:240px;width:600px;height:600px"></div>
+ <div class="av" id="s2a" style="left:310px;top:290px;width:500px;height:500px"><img src="jack.jpg"><i></i></div>
+ <div style="position:absolute;left:960px;top:330px">
+  <div class="k">Meet</div>
+  <div class="h" style="font-size:150px;margin-top:10px" id="s2n">Jack</div>
+  <div style="font-size:52px;color:#ddd;font-weight:600;margin-top:6px" id="s2t">Architecture Advisor</div>
+  <div style="margin-top:44px;display:flex;gap:18px" id="s2c"><span class="chip" style="background:#D6002A">Agentforce agent</span><span class="chip" style="background:#fff;color:#1A1A1A">Researches with Claude</span></div>
+ </div>
+</div>
+
+<!-- S3 the path -->
+<div class="sc" id="s3"><div class="bg"></div><div class="grid"></div>
+ <div class="k" style="position:absolute;left:110px;top:120px">How a question becomes a recommendation</div>
+ <div class="node" id="n0" style="left:110px;top:420px">Chat page<small>plain words</small></div>
+ <div class="node" id="n1" style="left:470px;top:420px">Agentforce<small>Jack picks the topic</small></div>
+ <div class="node" id="n2" style="left:830px;top:420px">Apex action<small>Research with Claude</small></div>
+ <div class="node" id="n3" style="left:1190px;top:420px">Named Credential<small>key never in code</small></div>
+ <div class="node" id="n4" style="left:1550px;top:420px;width:260px">Claude<small>+ web search</small></div>
+ <div class="wire" id="w0" style="left:410px;top:505px;width:60px"></div>
+ <div class="wire" id="w1" style="left:770px;top:505px;width:60px"></div>
+ <div class="wire" id="w2" style="left:1130px;top:505px;width:60px"></div>
+ <div class="wire" id="w3" style="left:1490px;top:505px;width:60px"></div>
+ <div id="s3p" style="position:absolute;left:830px;top:680px;width:300px;text-align:center;font-size:26px;color:#ccc;border:2px dashed #555;border-radius:14px;padding:16px">Playbook<br><span style="color:#888;font-size:20px">baseline + 3 constraints</span></div>
+ <div class="cap" id="s3cap">Grounded in the plan. Researched in public.</div>
+</div>
+
+<!-- S4 the answer -->
+<div class="sc" id="s4"><div class="bg"></div>
+ <div class="card" id="s4card" style="left:560px;top:80px;width:1100px"><img src="answer_c.png" style="width:1100px;display:block" id="s4img"></div>
+ <div style="position:absolute;left:90px;top:220px;width:420px" id="s4l">
+  <div class="k">Seconds later</div>
+  <div class="h" style="font-size:66px;margin-top:16px">What changes.<br>What stays.<br><span class="red">What it costs.</span></div>
+  <div style="font-size:30px;color:#ccc;margin-top:28px;line-height:1.4">Tradeoff, new risk, and the exit criterion it touches.</div>
+ </div>
+</div>
+
+<!-- S5 tags -->
+<div class="sc" id="s5"><div class="bg"></div><div class="grid"></div>
+ <div class="k" style="position:absolute;left:180px;top:150px">Every line is tagged</div>
+ <div class="tagbig" id="t0" style="top:330px"><span class="t tF">FACT</span>with a public source</div>
+ <div class="tagbig" id="t1" style="top:520px"><span class="t tA">ASSUMPTION</span>to verify in week one</div>
+ <div class="tagbig" id="t2" style="top:710px"><span class="t tS">SYNTHETIC</span>made up for the demo</div>
+</div>
+
+<!-- S6 never silent -->
+<div class="sc" id="s6"><div class="bg"></div><div class="grid"></div>
+ <div class="k" style="position:absolute;left:220px;top:130px">Three paths. Never silent.</div>
+ <div class="lane" id="l0" style="top:260px"><span class="st" style="background:#D6002A"></span>Agentforce + Claude<small>the real path</small></div>
+ <div class="lane" id="l1" style="top:460px"><span class="st" style="background:#fff"></span>Claude direct<small>if the org is down</small></div>
+ <div class="lane" id="l2" style="top:660px"><span class="st" style="background:#777"></span>Offline playbook<small>if the network is down</small></div>
+ <div class="x" id="x0" style="top:332px"></div>
+ <div class="x" id="x1" style="top:532px"></div>
+</div>
+
+<!-- S7 close -->
+<div class="sc" id="s7"><div class="bg"></div><div class="grid"></div>
+ <div class="av" id="s7a" style="left:810px;top:150px;width:300px;height:300px"><img src="jack.jpg"><i></i></div>
+ <div class="h" style="position:absolute;left:0;width:1920px;text-align:center;top:520px;font-size:96px" id="s7h">Jack advises. <span class="red">The architect decides.</span></div>
+ <div style="position:absolute;left:0;width:1920px;text-align:center;top:690px;font-size:40px;color:#ddd;font-weight:600" id="s7s">Clone it. Ask it. Deploy it.</div>
+ <div style="position:absolute;left:0;width:1920px;text-align:center;top:790px;font-size:30px;color:#888;font-family:'DejaVu Sans Mono',monospace" id="s7u">github.com/derickafrica-ara/jack-architecture-advisor</div>
+</div>
+
+<script>
+const D=[6.0, 6.0, 10.0, 9.0, 7.5, 9.0, 5.5]; // seconds per scene; retime to the voiceover
+const S=[]; let acc=0; for(const d of D){S.push(acc); acc+=d;} const TOTAL=acc;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const io=(t,a,b=0.6)=>ease((t-a)/b);           // 0->1 starting at a
+function show(el,v,dy=30){el.style.opacity=v;el.style.transform=`translateY(${(1-v)*dy}px)`;}
+function render(t){
+  D.forEach((d,i)=>{const s=S[i],e=s+d;const fin=cl((t-s)/0.4),fout=cl((e-t)/0.4);$('s'+(i+1)).style.opacity=(t>=s&&t<e)?Math.min(fin,i===D.length-1?1:fout):0;});
+  // S1
+  let l=t-S[0]; show($('s1k'),io(l,0.1)); show($('s1h'),io(l,0.3,0.8),50); show($('s1c'),io(l,2.2,0.7),40);
+  // S2
+  l=t-S[1]; const a=io(l,0.1,0.8); $('s2a').style.transform=`scale(${0.85+0.15*a})`; $('s2a').style.opacity=a;
+  const pr=(l%2)/2; $('s2r').style.transform=`scale(${0.9+0.25*pr})`; $('s2r').style.opacity=(1-pr)*a;
+  show($('s2n'),io(l,0.5)); show($('s2t'),io(l,0.8)); show($('s2c'),io(l,2.4));
+  // S3
+  l=t-S[2]; for(let i=0;i<5;i++){const v=io(l,0.3+i*1.3,0.5); show($('n'+i),v,20); $('n'+i).classList.toggle('on', l>0.3+i*1.3 && l<0.3+(i+1)*1.3+0.6);}
+  for(let i=0;i<4;i++){$('w'+i).style.transform=`scaleX(${io(l,0.9+i*1.3,0.5)})`;}
+  show($('s3p'),io(l,3.4)); show($('s3cap'),io(l,6.8));
+  // S4: card rises, then scrolls through the sections
+  l=t-S[3]; show($('s4l'),io(l,0.2)); const c=io(l,0.1,0.8); $('s4card').style.opacity=c;
+  $('s4card').style.transform=`translateY(${(1-c)*60}px)`; $('s4img').style.transform=`translateY(${ease(cl((l-2.2)/5.6))*-(1445*1100/1666-900)}px)`;
+  $('s4card').style.height='920px';
+  // S5
+  l=t-S[4]; for(let i=0;i<3;i++) show($('t'+i),io(l,0.8+i*1.8,0.6),30);
+  // S6
+  l=t-S[5]; for(let i=0;i<3;i++) show($('l'+i),io(l,0.2+i*0.4,0.5),30);
+  $('x0').style.transform=`scaleX(${io(l,1.8,0.5)})`; $('x0').style.transformOrigin='0 50%'; $('x0').style.opacity=l>1.8?1:0;
+  $('x1').style.transform=`scaleX(${io(l,4.4,0.5)})`; $('x1').style.transformOrigin='0 50%'; $('x1').style.opacity=l>4.4?1:0;
+  $('l0').style.opacity=l>2.3?0.45:$('l0').style.opacity; $('l1').style.opacity=l>4.9?0.45:$('l1').style.opacity;
+  $('l2').style.borderColor=l>5.0?'#ff1f45':'#444'; $('l2').style.boxShadow=l>5.0?'0 0 50px rgba(255,31,69,.45)':'none';
+  // S7
+  l=t-S[6]; const b=io(l,0.1,0.7); $('s7a').style.opacity=b; $('s7a').style.transform=`scale(${0.85+0.15*b})`;
+  show($('s7h'),io(l,0.4)); show($('s7s'),io(l,1.4)); show($('s7u'),io(l,2.0));
+}
+render(0);
+</script></body></html>

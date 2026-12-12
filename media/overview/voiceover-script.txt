@@ -1,0 +1,13 @@
+The panel just changed the rules. Ratings has to live in its own org... and share nothing. <break time="1.0s" />
+
+Meet Jack, my architecture advisor. He's an Agentforce agent, and he researches with Claude. <break time="1.0s" />
+
+Ask in plain words. Agentforce picks the topic. An Apex action calls Claude through a Named Credential. Claude searches public sources, grounded in the plan. <break time="1.0s" />
+
+Seconds later, the recommendation. What changes. What stays. The tradeoff, the new risk, and the exit criterion it touches. <break time="1.0s" />
+
+And every line is tagged. Fact, with a source. Assumption, to verify. Synthetic, made up for the demo. <break time="1.0s" />
+
+If the org goes down, Jack calls Claude directly. If the network goes down, he answers from the playbook. He never goes silent. <break time="1.0s" />
+
+Jack advises. The architect decides. Clone it. Ask it. Deploy it.

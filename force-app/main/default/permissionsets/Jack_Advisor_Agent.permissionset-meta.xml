@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Least privilege for Jack's agent user: run the Research with Claude action and call the Anthropic API. No object access.</description>
+    <classAccesses><apexClass>ResearchWithClaudeAction</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>JackAdvisorService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>JackPlaybook</apexClass><enabled>true</enabled></classAccesses>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Anthropic_API-AnthropicKey</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Jack Advisor Agent</label>
+</PermissionSet>

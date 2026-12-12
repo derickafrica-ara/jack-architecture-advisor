@@ -1,0 +1,120 @@
+# Preloaded changed constraints. Jack matches a panel question to one of these by keywords,
+# then sends the entry and the baseline to Claude, which researches and writes the answer.
+# Each entry is also the OFFLINE answer when the org or the network is down.
+# Tags: Fact (public source), Assumption (to verify), Synthetic (made up for the demo).
+
+constraints:
+  - key: RATINGS_ISOLATED
+    title: Ratings moves to its own org with no data sharing
+    keywords: [ratings, separate org, isolated, no sharing, no data sharing, firewall, 17g-5, wall off, own org]
+    analogy: >-
+      Ratings becomes an embassy. It keeps its own walls and its own guest book. The other three
+      sites can still see the company on the visitor badge (the account), but not what the visitor
+      did inside the embassy.
+    recommendation: >-
+      Take Ratings out of the shared identity graph, keep account-level recognition through MDM,
+      and route Ratings research leads to Market Intelligence, which sells RatingsDirect.
+    changes:
+      - text: The Ratings org leaves the Data Cloud One companion setup; its data space and data streams are removed from the home org.
+        tag: Assumption
+      - text: The identity ruleset excludes Ratings contacts, so no person-level link is made from a Ratings visit.
+        tag: Synthetic
+      - text: The Trust Gate policy adds Ratings as a never-share source, and the leakage set gains Ratings-origin cases.
+        tag: Synthetic
+      - text: The Ratings Piper runs generic qualification plus its own org's context only.
+        tag: Synthetic
+    stays:
+      - text: MDM still masters the legal entity, so Energy can greet Northbridge as a known account (not Maya as a known person).
+        tag: Assumption
+      - text: The Trust Gate, the ambiguity guard, Snowflake federation and the other three divisions are unchanged.
+        tag: Synthetic
+      - text: RatingsDirect is sold by Market Intelligence, so a Ratings research lead is an MI opportunity and MI's AE leads the call.
+        tag: Fact
+        source: S&P Global Market Intelligence product pages (RatingsDirect)
+    tradeoff: >-
+      Fewer personalized cross-division conversations (the Maya Ratings-to-Energy story drops to account level)
+      in exchange for a firewall that is enforced by architecture, not by policy.
+    new_risk: "An MDM account match is mistaken for consent to share person data. Mitigation: account-level fields only, and the gate tests it."
+    exit_criterion: Person match recall (>= 85%) is re-baselined without Ratings; precision and leakage gates are unchanged.
+    facts:
+      - text: SEC Rule 17g-5(c)(8) bars rating analysts from taking part in, or being influenced by, sales and marketing.
+        tag: Fact
+        source: https://www.law.cornell.edu/cfr/text/17/240.17g-5
+      - text: Not every Data 360 feature reaches companion orgs in Data Cloud One.
+        tag: Fact
+        source: Salesforce Help, Data Cloud One considerations
+
+  - key: NO_SNOWFLAKE
+    title: Snowflake is removed (no zero-copy entitlements)
+    keywords: [snowflake, no snowflake, without snowflake, warehouse, data platform, zero copy, zero-copy, entitlement, federation, databricks, bigquery, redshift]
+    analogy: >-
+      Today the agent reads the entitlement ledger through a window into Snowflake's vault. Without
+      Snowflake, the ledger is carried over on a schedule. The agent must check the date stamped on
+      the copy before it trusts it.
+    recommendation: >-
+      If S&P has another lakehouse, keep zero copy and re-point it. If not, bring entitlement flags
+      from the subscription system through a MuleSoft API into Data 360 on a schedule, and fail closed
+      when the copy is stale.
+    changes:
+      - text: Boundary 2 moves from Snowflake federation to either another zero-copy source or a MuleSoft system API over the subscription/ERP system.
+        tag: Assumption
+      - text: Data 360 zero copy supports Snowflake, Databricks, Redshift and BigQuery for querying in place, so a different lakehouse keeps the same pattern.
+        tag: Fact
+        source: https://www.salesforce.com/data/connectivity/zero-copy/
+      - text: Without a lakehouse, entitlement flags are ingested as a data stream (a second copy), so freshness becomes a scheduled window, not query time.
+        tag: Synthetic
+      - text: The validation's federation step is re-run against the new source.
+        tag: Synthetic
+    stays:
+      - text: Identity resolution, MDM, the ambiguity guard and the Trust Gate projection do not change.
+        tag: Synthetic
+      - text: Entitlement values and renewal dates stay off the allowlist; only product and ACTIVE status reach an agent.
+        tag: Synthetic
+      - text: The agent already fails closed when the entitlement hop is down; it says less, never more (console toggle "Snowflake down").
+        tag: Synthetic
+    tradeoff: >-
+      A copy to own and a freshness window, in exchange for removing a platform dependency. Storage and
+      ingestion cost move into Data 360 credits.
+    new_risk: "A stale entitlement flag lets the agent mention a subscription that just lapsed. Mitigation: an age check on the flag, and the section is omitted past the window."
+    exit_criterion: Grounding latency (p95 < 2 s) gets easier; the Freshness gate gains an entitlement-age limit agreed in Phase 0.
+    facts:
+      - text: S&P's actual data platform is not public; Snowflake was an assumption to confirm in discovery.
+        tag: Assumption
+
+  - key: CLAUDE_ONLY
+    title: Only Claude may be used (no GPT, no other model)
+    keywords: [claude only, only claude, only use claude, just claude, no gpt, no openai, no chatgpt, single model, one model, model layer, anthropic only, llm, model provider]
+    analogy: >-
+      The building keeps one security desk for every visitor, whatever language they speak. Narrowing
+      the interpreters to one does not move the desk.
+    recommendation: >-
+      Run every agent on Salesforce-managed Claude inside the trust boundary, and replace the GPT
+      challenger with a Claude-versus-Claude challenger (a larger model against a smaller one, and
+      prompt versions against each other).
+    changes:
+      - text: Agent and prompt-template model selections point only to Salesforce-managed Claude models on Bedrock.
+        tag: Fact
+        source: https://developer.salesforce.com/docs/ai/agentforce/guide/supported-models.html
+      - text: The challenger evaluation becomes Opus versus Sonnet or Haiku on the same 48 prompts, scored on quality, latency and cost.
+        tag: Synthetic
+      - text: The MuleSoft MCP Bridge path for ChatGPT users is dropped from the roadmap.
+        tag: Synthetic
+      - text: "Jack's own research call: if direct Anthropic API calls are also out, Jack switches to Salesforce-managed Claude through the Models API and loses live web search."
+        tag: Assumption
+    stays:
+      - text: The Trust Gate and projection sit below the model, so no model sees more than the allowlist (ADR 0005, one gate, any model).
+        tag: Synthetic
+      - text: The Einstein Trust Layer still applies masking, zero data retention and audit to every model call.
+        tag: Fact
+        source: https://developer.salesforce.com/docs/ai/agentforce/guide/models-api.html
+      - text: Piper's own model is Qualified's choice and stays out of scope; whether GPT-Live voice is used on Piper must be confirmed with Qualified.
+        tag: Assumption
+    tradeoff: >-
+      Simpler governance and one vendor review, in exchange for losing a cross-vendor check on model
+      behavior and price leverage.
+    new_risk: "A single-vendor outage or model regression has no second provider to fail over to. Mitigation: pin model versions and keep the offline fallback."
+    exit_criterion: Leakage (0 of 48) must be re-run on each Claude model that is promoted; no other gate moves.
+    facts:
+      - text: Claudeforce (Salesforce and Anthropic) was announced on August 26, 2026.
+        tag: Fact
+        source: https://www.salesforce.com/news/press-releases/2026/08/26/salesforce-and-anthropic-announce-claudeforce/

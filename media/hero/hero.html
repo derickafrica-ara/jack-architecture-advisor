@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:640px;overflow:hidden;font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:#fff;
+ background:radial-gradient(900px 500px at 78% 115%,rgba(214,0,42,.45),transparent 60%),radial-gradient(700px 400px at 10% -20%,rgba(255,255,255,.06),transparent 60%),#141414;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000 0%,transparent 70%)}
+.l{position:absolute;left:64px;top:96px;width:600px}
+.k{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#ff2a4f;font-weight:800}
+h1{font-size:50px;line-height:1.02;font-weight:850;letter-spacing:-.03em;margin:18px 0 20px}
+h1 em{font-style:normal;color:#D6002A}
+p{font-size:20px;line-height:1.45;color:#cfcfcf}
+.tags{display:flex;gap:10px;margin-top:26px}
+.tag{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:6px}
+.F{background:#fff;color:#1A1A1A}.A{border:2px solid #D6002A;color:#ff3b5c}.S{background:#3a3a3a;color:#ddd}
+.by{position:absolute;left:64px;bottom:44px;font-size:14px;color:#8a8a8a;letter-spacing:.02em}
+.by b{color:#fff}
+.chat{position:absolute;right:70px;top:54px;width:470px;height:532px;background:#fff;color:#1A1A1A;border-radius:22px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)}
+.hd{background:#1A1A1A;color:#fff;display:flex;align-items:center;gap:14px;padding:16px 18px}
+.hd img{width:76px;height:76px;border-radius:50%;border:3px solid #D6002A;object-fit:cover}
+.hd .n{font-size:19px;font-weight:800}.hd .r{font-size:13px;color:#bbb;display:flex;align-items:center;gap:6px}
+.hd .r i{width:8px;height:8px;border-radius:50%;background:#1DB954;display:inline-block}
+.pill{margin-left:auto;background:#D6002A;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px}
+.log{background:#f5f5f5;padding:16px;height:100%}
+.me{background:#D6002A;color:#fff;margin-left:auto;width:fit-content;max-width:300px;padding:11px 14px;border-radius:16px 16px 4px 16px;font-size:14.5px;line-height:1.4}
+.bot{display:flex;gap:9px;margin-top:14px;align-items:flex-start}
+.bot img{width:30px;height:30px;border-radius:50%;object-fit:cover;margin-top:2px}
+.msg{background:#fff;border:1px solid #e6e6e6;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:13.5px;line-height:1.42;width:390px}
+.msg h4{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#D6002A;margin:8px 0 3px}
+.msg h4:first-child{margin-top:0}
+.msg .rec{font-weight:750;font-size:14.5px}
+.msg ul{padding-left:16px}.msg li{margin:3px 0}
+.t{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;border-radius:4px;margin-left:3px;vertical-align:1px}
+.t.F{background:#1A1A1A;color:#fff}.t.A{border:1.5px solid #D6002A;color:#D6002A}.t.S{background:#e3e3e3;color:#555}
+.big{position:absolute;right:500px;bottom:56px;width:120px;height:120px;border-radius:50%;padding:4px;background:#D6002A;box-shadow:0 20px 50px rgba(214,0,42,.5)}
+.big img{width:100%;height:100%;border-radius:50%;border:3px solid #fff;object-fit:cover}
+.big span{position:absolute;right:8px;bottom:8px;width:22px;height:22px;border-radius:50%;background:#1DB954;border:4px solid #fff}
+</style></head><body>
+<div class="grid"></div>
+<div class="l">
+ <div class="k">Agentforce · Claude</div>
+ <h1>Change one constraint. <em>Jack tells you how the architecture adapts.</em></h1>
+ <p>An Agentforce agent that researches with Claude, live, grounded in the plan. Every claim comes back tagged.</p>
+ <div class="tags"><span class="tag F">Fact</span><span class="tag A">Assumption</span><span class="tag S">Synthetic</span></div>
+</div>
+<div class="by"><b>jack-architecture-advisor</b> · Salesforce Data 360 + Agentforce · synthetic S&amp;P Global scenario</div>
+<div class="chat">
+ <div class="hd"><img src="../../web/img/jack.jpg"><div><div class="n">Jack</div><div class="r"><i></i>Architecture Advisor</div></div><span class="pill">Agentforce + Claude</span></div>
+ <div class="log">
+  <div class="me">What if Ratings moves to its own org with no data sharing?</div>
+  <div class="bot"><img src="../../web/img/jack.jpg"><div class="msg">
+   <h4>Recommendation</h4><div class="rec">Take Ratings out of the shared identity graph, keep account-level recognition through MDM, and route Ratings research leads to Market Intelligence.</div>
+   <h4>What changes</h4><ul><li>The identity ruleset excludes Ratings contacts <span class="t S">Synthetic</span></li><li>Ratings leaves the Data Cloud One companion setup <span class="t A">Assumption</span></li></ul>
+   <h4>What stays</h4><ul><li>RatingsDirect is sold by Market Intelligence <span class="t F">Fact</span></li></ul>
+   <h4>Exit criterion touched</h4><div>Recall is re-baselined; precision and leakage gates don't move.</div>
+  </div></div>
+ </div>
+</div>
+</body></html>

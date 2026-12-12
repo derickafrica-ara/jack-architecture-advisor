@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Jack architecture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:880px;background:#fff;font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:#1A1A1A;position:relative;overflow:hidden}
+h1{position:absolute;left:48px;top:30px;font-size:30px;font-weight:800;letter-spacing:-.01em}
+h1 span{color:#D6002A}
+.sub{position:absolute;left:48px;top:72px;font-size:16px;color:#555}
+.zone{position:absolute;border:2px solid #1A1A1A;border-radius:14px}
+.zone .zl{position:absolute;top:-13px;left:18px;background:#fff;padding:0 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.zone.sf{border-color:#D6002A}.zone.sf .zl{color:#D6002A}
+.zone.dash{border-style:dashed}
+.box{position:absolute;overflow:hidden;background:#fff;border:2px solid #1A1A1A;border-radius:10px;padding:12px 14px;font-size:16px;font-weight:700;line-height:1.25}
+.box small{display:block;font-weight:500;font-size:13px;color:#555;margin-top:5px;line-height:1.35}
+.box.red{border-color:#D6002A;box-shadow:0 0 0 4px rgba(214,0,42,.12)}
+.box.ink{background:#1A1A1A;color:#fff;border-color:#1A1A1A}.box.ink small{color:#ccc}
+.box.soft{background:#F5F5F5;border-style:dashed}
+.n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#D6002A;color:#fff;font-size:13px;font-weight:800;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+.av{width:44px;height:44px;border-radius:50%;border:3px solid #D6002A;object-fit:cover;float:left;margin-right:10px}
+svg{position:absolute;left:0;top:0}
+.lab{position:absolute;font-size:12.5px;color:#333;background:#fff;padding:1px 5px;font-weight:600}
+.lab.red{color:#D6002A}
+.legend{position:absolute;left:48px;bottom:26px;font-size:13px;color:#555;display:flex;gap:22px;align-items:center}
+.legend i{display:inline-block;width:28px;height:0;border-top:3px solid #1A1A1A;margin-right:6px;vertical-align:4px}
+.legend i.d{border-top:3px dashed #8A8A8A}.legend i.r{border-top:3px solid #D6002A}
+</style></head><body>
+<h1>Jack, Architecture Advisor <span>· how a question becomes a recommendation</span></h1>
+<div class="sub">The panel types a changed constraint. Agentforce runs the conversation; Claude researches public sources; the playbook keeps the answer on the plan.</div>
+
+<div class="zone" style="left:40px;top:150px;width:330px;height:650px"><div class="zl">Presenter laptop</div></div>
+<div class="zone sf" style="left:410px;top:150px;width:690px;height:650px"><div class="zl">Salesforce org (Agentforce)</div></div>
+<div class="zone" style="left:1140px;top:150px;width:420px;height:650px"><div class="zl">Anthropic</div></div>
+
+<div class="box" style="left:66px;top:190px;width:280px;height:120px"><img class="av" src="../../web/img/jack.jpg"><span class="n">1</span>Chat page<small>Piper-style widget, S&amp;P palette. No secrets in the browser.</small></div>
+<div class="box" style="left:66px;top:360px;width:280px;height:140px"><span class="n">2</span>Local proxy (FastAPI)<small>Holds the Agent API client secret in its environment. Picks org, then direct, then offline.</small></div>
+<div class="box soft" style="left:66px;top:550px;width:280px;height:120px">Offline playbook<small>Same answer format, no network. Last resort; can't fail.</small></div>
+
+<div class="box" style="left:440px;top:190px;width:300px;height:120px"><span class="n">3</span>Agent API<small>api.salesforce.com, client credentials on an External Client App. Session per conversation.</small></div>
+<div class="box red" style="left:440px;top:360px;width:300px;height:140px"><span class="n">4</span>Agentforce agent: Jack<small>Agent Script. Topics: architecture advisor, ratings firewall, off topic. Relays the answer with tags intact.</small></div>
+<div class="box" style="left:780px;top:360px;width:290px;height:140px"><span class="n">5</span>Research with Claude<small>Apex invocable action (callout). Matches the question to a playbook entry, builds the prompt.</small></div>
+<div class="box" style="left:780px;top:190px;width:290px;height:120px">Jack playbook<small>Static resource from playbook/*.yaml: baseline architecture, 3 constraints, system prompt.</small></div>
+<div class="box" style="left:780px;top:550px;width:290px;height:120px">Named + External Credential<small>Anthropic_API. The key is an encrypted parameter, sent as x-api-key. Never in Apex or a log.</small></div>
+<div class="box" style="left:440px;top:550px;width:300px;height:120px">Jack Advisor Setting (CMDT)<small>Model, effort, searches, timeout. Change the model here, not in code.</small></div>
+<div class="box soft" style="left:440px;top:700px;width:630px;height:64px">Fails soft: if the callout fails, the action returns the prepared playbook answer and says so (mode OFFLINE_PLAYBOOK).</div>
+
+<div class="box ink" style="left:1170px;top:360px;width:360px;height:140px"><span class="n">6</span>Claude Messages API<small>claude-opus-5-5, effort low, server-side refusal fallback. Answers in a fixed format with every claim tagged.</small></div>
+<div class="box" style="left:1170px;top:550px;width:360px;height:120px"><span class="n">7</span>Web search tool<small>Runs on Anthropic's side, up to 3 searches. Public sources only; citations come back with the answer.</small></div>
+<div class="box soft" style="left:1170px;top:190px;width:360px;height:120px">Direct path (backup)<small>Proxy calls the same API with the same prompt when the org can't be reached.</small></div>
+
+<svg width="1600" height="880">
+ <defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1A1A1A"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#D6002A"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#8A8A8A"/></marker>
+ </defs>
+ <g stroke="#1A1A1A" stroke-width="2.5" fill="none">
+  <path d="M206 310 V354" marker-end="url(#a)"/>
+  <path d="M346 450 H392 V250 H434" marker-end="url(#a)"/>
+  <path d="M590 310 V354" marker-end="url(#a)"/>
+  <path d="M740 430 H774" marker-end="url(#a)"/>
+  <path d="M925 360 V316" marker-end="url(#a)"/>
+  <path d="M700 550 V525 H850 V506" marker-end="url(#a)"/>
+  <path d="M1350 500 V544" marker-end="url(#a)"/>
+ </g>
+ <g stroke="#D6002A" stroke-width="3" fill="none">
+  <path d="M1070 430 H1164" marker-end="url(#ar)"/>
+  <path d="M960 500 V544" stroke-width="2.5" marker-end="url(#ar)"/>
+ </g>
+ <g stroke="#8A8A8A" stroke-width="2.5" fill="none" stroke-dasharray="7 6">
+  <path d="M206 500 V544" marker-end="url(#ag)"/>
+  <path d="M358 380 V124 H1300 V184" marker-end="url(#ag)"/>
+ </g>
+</svg>
+<div class="lab" style="left:396px;top:300px;font-size:11.5px;line-height:1.2">HTTPS<br>+ token</div>
+<div class="lab red" style="left:1076px;top:392px;font-size:11.5px;line-height:1.2">callout:<br>Anthropic_API</div>
+<div class="lab red" style="left:966px;top:512px;font-size:11.5px">key injected</div>
+<div class="lab" style="left:212px;top:512px">if org and direct fail</div>
+<div class="lab" style="left:640px;top:104px">direct path, same prompt (backup)</div>
+<div class="lab" style="left:716px;top:512px;font-size:11.5px">reads</div>
+<div class="legend"><span><i></i>live path</span><span><i class="r"></i>leaves Salesforce through the Named Credential</span><span><i class="d"></i>fallback path</span><span>Numbers follow one question from the panel to the answer.</span></div>
+</body></html>

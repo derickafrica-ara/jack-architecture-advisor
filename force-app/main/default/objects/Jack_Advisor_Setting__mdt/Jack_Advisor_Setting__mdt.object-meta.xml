@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Model and limits for Jack's Research with Claude action. Change the model here, not in code.</description>
+    <label>Jack Advisor Setting</label>
+    <pluralLabel>Jack Advisor Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>
