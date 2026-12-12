@@ -14,7 +14,7 @@ jobs:
         run: python scripts/build_playbook.py --check
       - name: No reserved words as Apex identifiers
         run: python scripts/check_apex_reserved.py
-      - run: bash -n scripts/org_key.sh scripts/org_agent_user.sh
+      - run: bash -n scripts/org_key.sh scripts/org_agent_user.sh scripts/org_trace.sh
   apex-syntax:
     runs-on: ubuntu-latest
     steps:

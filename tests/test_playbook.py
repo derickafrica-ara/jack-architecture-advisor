@@ -97,3 +97,12 @@ def test_metadata_descriptions_fit_salesforce_limits():
     for p in Path("force-app").rglob("*-meta.xml"):
         for d in re.findall(r"<description>(.*?)</description>", p.read_text(), re.S):
             assert len(html.unescape(d)) <= 255, (p, len(d))
+
+
+def test_trusted_urls_cover_every_source_domain():
+    """Agentforce redacts links to domains that aren't Trusted URLs (CSP Trusted Sites)."""
+    from pathlib import Path
+    sites = " ".join(p.read_text() for p in Path("force-app/main/default/cspTrustedSites").glob("*.xml"))
+    for dom in playbook.load()["allowed_domains"]:
+        assert f"<endpointUrl>https://{dom}</endpointUrl>" in sites, dom
+        assert f"<endpointUrl>https://*.{dom}</endpointUrl>" in sites, dom

@@ -73,6 +73,24 @@ private class JackAdvisorServiceTest {
     }
 
     @IsTest
+    static void replyCarriesFallbackNoteAnswerAndSources() {
+        JackAdvisorService.Answer a = new JackAdvisorService.Answer();
+        a.mode = 'OFFLINE_PLAYBOOK';
+        a.error = 'System.CalloutException: Read timed out';
+        a.text = 'Recommendation: keep it. [Fact]';
+        String r = JackAdvisorService.reply(a);
+        System.assert(r.startsWith('Live research is unavailable right now (System.CalloutException)'), r);
+        System.assert(r.contains('Recommendation: keep it. [Fact]'));
+
+        a.mode = 'CLAUDE';
+        a.error = null;
+        a.sources = '- Zero Copy: https://www.salesforce.com/data/connectivity/zero-copy/';
+        r = JackAdvisorService.reply(a);
+        System.assert(r.startsWith('Recommendation'), r);
+        System.assert(r.endsWith('Sources:\n' + a.sources), r);
+    }
+
+    @IsTest
     static void unknownConstraintStillAsksClaude() {
         usePlaybook();
         Test.setMock(HttpCalloutMock.class, new ClaudeMock(200, 'end_turn'));

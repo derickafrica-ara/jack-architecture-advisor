@@ -48,6 +48,20 @@ public with sharing class JackAdvisorService {
         return String.join(parts, '\n');
     }
 
+    /** The exact text the agent shows: a fallback note when research failed, the answer, then sources. */
+    public static String reply(Answer a) {
+        List<String> parts = new List<String>();
+        if (a.mode == 'OFFLINE_PLAYBOOK') {
+            String reason = a.error == null ? '' : ' (' + a.error.substringBefore(':') + ')';
+            parts.add('Live research is unavailable right now' + reason + ', so this is my prepared answer.');
+        }
+        parts.add(a.text == null ? '' : a.text);
+        if (String.isNotBlank(a.sources)) {
+            parts.add('Sources:\n' + a.sources);
+        }
+        return String.join(parts, '\n\n');
+    }
+
     public static Answer advise(String question) {
         Answer a = new Answer();
         Map<String, Object> entry = JackPlaybook.match(question);
@@ -76,6 +90,8 @@ public with sharing class JackAdvisorService {
         } catch (Exception e) {
             a.error = e.getTypeName() + ': ' + e.getMessage().left(200);
             a.mode = 'OFFLINE_PLAYBOOK';
+            // Shows in the agent user's debug log (make org-trace, then make org-logs).
+            System.debug(LoggingLevel.ERROR, 'JACK callout failed for ' + UserInfo.getUserName() + ': ' + a.error);
             a.text = entry == null
                 ? 'I couldn\'t reach Claude for live research, and this isn\'t one of my prepared constraints. Try one of: Ratings in its own org, no Snowflake, or Claude only.'
                 : JackPlaybook.offlineAnswer(entry);

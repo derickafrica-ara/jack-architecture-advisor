@@ -1,4 +1,4 @@
-.PHONY: setup run run-offline test check playbook org-deploy org-key org-agent-user org-agent org-check org-test
+.PHONY: setup run run-offline test check playbook org-deploy org-key org-agent-user org-agent org-check org-trace org-logs org-trusted-urls org-test
 
 PY ?= python3
 ORG ?= trustgate
@@ -36,6 +36,8 @@ org-deploy:       ## deploy Apex, playbook, settings, credentials, permset to $(
 	  --source-dir force-app/main/default/externalCredentials \
 	  --source-dir force-app/main/default/namedCredentials \
 	  --source-dir force-app/main/default/permissionsets
+	@sf project deploy start --target-org $(ORG) --wait 10 --source-dir force-app/main/default/cspTrustedSites >/dev/null 2>&1 \
+	  && echo "Trusted URLs for source links deployed" || echo "Trusted URLs not deployed; run make org-trusted-urls to see why (links may show as redacted)"
 	@sf org assign permset --name Jack_Advisor_Agent --target-org $(ORG) >/dev/null 2>&1 \
 	  && echo "Jack_Advisor_Agent assigned to you" || echo "Jack_Advisor_Agent already assigned to you"
 
@@ -51,6 +53,15 @@ org-agent:        ## validate the agent, then deploy it as metadata (publish + a
 	sf agent validate authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG)
 	sf agent publish authoring-bundle --api-name Jack_Architecture_Advisor --target-org $(ORG) || \
 	  sf project deploy start --target-org $(ORG) --wait 20 --source-dir force-app/main/default/aiAuthoringBundles
+
+org-trusted-urls: ## Trusted URLs for the primary-source domains, so Agentforce shows source links
+	sf project deploy start --target-org $(ORG) --wait 10 --source-dir force-app/main/default/cspTrustedSites
+
+org-trace:        ## 30-minute debug log for the agent user (then ask Jack in Builder Preview)
+	ORG=$(ORG) AGENT_USER=$(AGENT_USER) bash scripts/org_trace.sh trace
+
+org-logs:         ## JACK lines from the agent user's newest debug logs
+	ORG=$(ORG) AGENT_USER=$(AGENT_USER) bash scripts/org_trace.sh logs
 
 org-check:        ## one live Claude call from Apex through the Named Credential
 	sf apex run --target-org $(ORG) --file scripts/org/check_claude.apex | grep -E "JACK|Error|error" || true

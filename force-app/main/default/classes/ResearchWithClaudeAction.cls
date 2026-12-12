@@ -11,6 +11,8 @@ public with sharing class ResearchWithClaudeAction {
     }
 
     public class Response {
+        @InvocableVariable(label='Reply' description='The full reply to show the user, word for word: fallback note if any, the recommendation, then sources')
+        public String reply;
         @InvocableVariable(label='Recommendation' description='Jack\'s answer in the fixed format, every claim tagged Fact, Assumption or Synthetic')
         public String recommendation;
         @InvocableVariable(label='Sources' description='Public sources Claude used, one per line')
@@ -29,6 +31,7 @@ public with sharing class ResearchWithClaudeAction {
         for (Request r : requests) {
             JackAdvisorService.Answer a = JackAdvisorService.advise(r.question == null ? '' : r.question);
             Response res = new Response();
+            res.reply = JackAdvisorService.reply(a);
             res.recommendation = a.text;
             res.sources = a.sources;
             res.constraintKey = a.constraintKey;
