@@ -1,0 +1,15 @@
+# Primary sources Jack's web search may use. Claude's web search tool only returns results
+# from these domains (allowed_domains), so cited Facts come from vendors, regulators and
+# S&P Global itself, not third-party blogs. Subdomains are included automatically.
+allowed_domains:
+  - salesforce.com        # developer, help and product docs, Data 360, Agentforce, MuleSoft, Slack, Tableau
+  - mulesoft.com
+  - slack.com
+  - tableau.com
+  - informatica.com
+  - snowflake.com
+  - databricks.com
+  - anthropic.com
+  - claude.com
+  - spglobal.com          # S&P Global, including investor relations
+  - sec.gov               # filings and Rule 17g-5

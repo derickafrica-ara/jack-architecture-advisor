@@ -36,7 +36,8 @@ org-deploy:       ## deploy Apex, playbook, settings, credentials, permset to $(
 	  --source-dir force-app/main/default/externalCredentials \
 	  --source-dir force-app/main/default/namedCredentials \
 	  --source-dir force-app/main/default/permissionsets
-	sf org assign permset --name Jack_Advisor_Agent --target-org $(ORG) || true
+	@sf org assign permset --name Jack_Advisor_Agent --target-org $(ORG) >/dev/null 2>&1 \
+	  && echo "Jack_Advisor_Agent assigned to you" || echo "Jack_Advisor_Agent already assigned to you"
 
 org-key:          ## store your Anthropic key on the External Credential (hidden input, never on disk)
 	ORG=$(ORG) bash scripts/org_key.sh

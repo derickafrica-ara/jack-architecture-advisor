@@ -74,7 +74,8 @@ def direct_answer(question: str, pb: dict | None = None) -> dict:
         max_tokens=4000,
         system=pb["system_prompt"],
         output_config={"effort": EFFORT},
-        tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": MAX_SEARCHES}],
+        tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": MAX_SEARCHES,
+                "allowed_domains": pb["allowed_domains"]}],
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
     )

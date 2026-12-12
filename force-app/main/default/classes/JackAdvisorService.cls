@@ -84,6 +84,13 @@ public with sharing class JackAdvisorService {
     }
 
     private static Map<String, Object> call(Settings s, List<Object> messages) {
+        Map<String, Object> searchTool = new Map<String, Object>{
+            'type' => 'web_search_20260318', 'name' => 'web_search', 'max_uses' => s.maxSearches
+        };
+        List<Object> domains = JackPlaybook.allowedDomains();
+        if (!domains.isEmpty()) {
+            searchTool.put('allowed_domains', domains); // primary sources only (playbook/sources.yaml)
+        }
         Map<String, Object> payload = new Map<String, Object>{
             'model' => s.model,
             'max_tokens' => s.maxTokens,
@@ -92,7 +99,7 @@ public with sharing class JackAdvisorService {
             'output_config' => new Map<String, Object>{ 'effort' => s.effort },
             'fallbacks' => 'default',
             'tools' => new List<Object>{
-                new Map<String, Object>{ 'type' => 'web_search_20260318', 'name' => 'web_search', 'max_uses' => s.maxSearches }
+                searchTool
             }
         };
         HttpRequest req = new HttpRequest();

@@ -21,7 +21,9 @@ def load() -> dict:
     baseline = yaml.safe_load((PLAYBOOK_DIR / "baseline.yaml").read_text())
     constraints = yaml.safe_load((PLAYBOOK_DIR / "constraints.yaml").read_text())["constraints"]
     system_prompt = (PLAYBOOK_DIR / "system_prompt.md").read_text()
-    return {"baseline": baseline, "constraints": constraints, "system_prompt": system_prompt}
+    sources = yaml.safe_load((PLAYBOOK_DIR / "sources.yaml").read_text())
+    return {"baseline": baseline, "constraints": constraints, "system_prompt": system_prompt,
+            "allowed_domains": sources["allowed_domains"]}
 
 
 def to_json(pb: dict) -> str:

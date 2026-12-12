@@ -164,7 +164,7 @@ Then create an External Client App for the Agent API, export four `SF_` variable
 
 | Real and runnable | To verify on first deploy | Assumption |
 | --- | --- | --- |
-| The playbook and its rules, the chat page, the proxy and its four paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | Apex compile and tests in the org; the Named Credential header formula; `sf agent validate` on the `.agent` file; an Agent API session against the published agent; the time a live Claude call with web search takes | Agentforce's action timeout leaves room for a Claude call with up to three searches; pinning the agent's own reasoning model to Claude is a Builder setting |
+| The playbook and its rules, the chat page, the proxy and its four paths, the offline answers, the Apex action with mocked-callout tests, the Claude request (model, effort, web search, refusal fallback) | Apex compile and tests in the org; the Named Credential header formula; `sf agent validate` on the `.agent` file; an Agent API session against the published agent; the time a live Claude call with web search takes | Agentforce's action timeout leaves room for a Claude call with up to three searches; the agent's own reasoning on Claude Sonnet 5.5 (`model_config`) is accepted by your org; web search limited to primary-source domains (`playbook/sources.yaml`) still finds enough |
 
 ---
 

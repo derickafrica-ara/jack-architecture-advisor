@@ -23,6 +23,11 @@ public with sharing class JackPlaybook {
         return (String) load().get('system_prompt');
     }
 
+    public static List<Object> allowedDomains() {
+        Object d = load().get('allowed_domains');
+        return d == null ? new List<Object>() : (List<Object>) d;
+    }
+
     public static List<Object> constraints() {
         return (List<Object>) load().get('constraints');
     }
