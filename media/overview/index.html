@@ -1,51 +1,57 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- Jack overview video: one deterministic timeline. render(t) draws the frame at t seconds.
-     Scene lengths live in D; retime them to the ElevenLabs voiceover, then node render.js. -->
+     Scene lengths live in D, timed to the ElevenLabs voiceover (Charlie). Render: node render.js media/overview out.mp4, then mux the mp3 with no offset. -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#EAF4FF;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#032D60}
 .sc{position:absolute;inset:0;opacity:0;overflow:hidden}
-.bg{position:absolute;inset:0;background:radial-gradient(1100px 650px at 80% 115%,rgba(214,0,42,.42),transparent 60%),radial-gradient(900px 500px at 0% -10%,rgba(255,255,255,.05),transparent 60%),#141414}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px}
-.k{font-size:24px;letter-spacing:.24em;font-weight:800;color:#ff2a4f;text-transform:uppercase}
-.h{font-weight:850;letter-spacing:-.03em;line-height:1.03}
-.red{color:#ff1f45}
-.av{position:absolute;border-radius:50%;padding:7px;background:#D6002A;box-shadow:0 30px 80px rgba(214,0,42,.5)}
-.av img{width:100%;height:100%;border-radius:50%;border:6px solid #fff;object-fit:cover;display:block}
-.av i{position:absolute;right:8%;bottom:8%;width:13%;height:13%;border-radius:50%;background:#1DB954;border:6px solid #fff}
-.ring{position:absolute;border-radius:50%;border:4px solid rgba(214,0,42,.6)}
-.chip{display:inline-block;font-size:30px;font-weight:800;padding:12px 22px;border-radius:12px;letter-spacing:.04em}
-.node{position:absolute;width:300px;padding:24px 22px;border-radius:18px;background:rgba(26,26,26,.92);border:3px solid #444;font-size:30px;font-weight:800;text-align:center}
-.node small{display:block;font-size:19px;font-weight:500;color:#aaa;margin-top:8px;line-height:1.3}
-.node.on{border-color:#ff1f45;box-shadow:0 0 50px rgba(255,31,69,.45)}
-.wire{position:absolute;height:5px;background:#ff1f45;transform-origin:0 50%;border-radius:3px;box-shadow:0 0 18px rgba(255,31,69,.6)}
-.cap{position:absolute;left:110px;bottom:90px;font-size:56px;font-weight:850;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.9)}
-.card{position:absolute;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.65)}
-.tagbig{position:absolute;left:180px;width:1560px;display:flex;align-items:center;gap:40px;font-size:44px;font-weight:700}
-.tagbig .t{width:330px;text-align:center;font-size:40px;font-weight:900;letter-spacing:.08em;padding:18px 0;border-radius:14px}
-.tF{background:#fff;color:#1A1A1A}.tA{border:4px solid #ff1f45;color:#ff3b5c}.tS{background:#3a3a3a;color:#e6e6e6}
-.lane{position:absolute;left:220px;width:1480px;height:150px;border-radius:20px;border:3px solid #444;background:rgba(26,26,26,.9);display:flex;align-items:center;padding:0 40px;gap:30px;font-size:42px;font-weight:800}
-.lane small{font-size:24px;color:#aaa;font-weight:500;margin-left:auto}
+.bg{position:absolute;inset:0;background:linear-gradient(180deg,#F7FBFF 0%,#E3F0FD 55%,#CFE4FA 100%)}
+.bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:640px;background:url(hills.png) center bottom/cover no-repeat;opacity:.55}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(1,118,211,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(1,118,211,.05) 1px,transparent 1px);background-size:60px 60px}
+.k{font-size:24px;letter-spacing:.22em;font-weight:800;color:#0176D3;text-transform:uppercase}
+.h{font-weight:850;letter-spacing:-.03em;line-height:1.03;color:#032D60}
+.red{color:#0176D3}
+.chip{display:inline-block;font-size:30px;font-weight:800;padding:12px 22px;border-radius:999px;letter-spacing:.02em}
+.node{position:absolute;width:300px;padding:24px 22px;border-radius:18px;background:#fff;border:3px solid #C9DDF2;font-size:30px;font-weight:800;text-align:center;color:#032D60;box-shadow:0 14px 40px rgba(3,45,96,.10)}
+.node small{display:block;font-size:19px;font-weight:500;color:#5A6B82;margin-top:8px;line-height:1.3}
+.node.on{border-color:#0176D3;box-shadow:0 0 0 6px rgba(1,118,211,.15),0 20px 50px rgba(1,118,211,.25)}
+.wire{position:absolute;height:5px;background:#0176D3;transform-origin:0 50%;border-radius:3px}
+.cap{position:absolute;left:110px;bottom:90px;font-size:56px;font-weight:850;letter-spacing:-.02em;color:#032D60}
+.card{position:absolute;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 40px 110px rgba(3,45,96,.25);border:1px solid #D6E6F7}
+.tagbig{position:absolute;left:180px;width:1100px;display:flex;align-items:center;gap:40px;font-size:44px;font-weight:700;color:#032D60}
+.tagbig .t{width:330px;text-align:center;font-size:38px;font-weight:900;letter-spacing:.08em;padding:18px 0;border-radius:14px}
+.tF{background:#032D60;color:#fff}.tA{border:4px solid #E8820C;color:#C76A00;background:#FFF7EC}.tS{background:#E4E8EE;color:#3E4A5C}
+.lane{position:absolute;left:220px;width:1480px;height:150px;border-radius:20px;border:3px solid #C9DDF2;background:#fff;display:flex;align-items:center;padding:0 40px;gap:30px;font-size:42px;font-weight:800;color:#032D60;box-shadow:0 14px 40px rgba(3,45,96,.08)}
+.lane small{font-size:24px;color:#5A6B82;font-weight:500;margin-left:auto}
 .lane .st{width:46px;height:46px;border-radius:50%;flex:none}
-.x{position:absolute;left:220px;height:6px;background:#ff1f45;border-radius:3px;width:1480px}
+.x{position:absolute;left:220px;height:6px;background:#C23934;border-radius:3px;width:1480px}
+.crew{position:absolute;filter:drop-shadow(0 16px 24px rgba(3,45,96,.25))}
+.pill{position:absolute;background:#fff;border-radius:999px;padding:6px 16px;font-size:20px;font-weight:800;color:#032D60;box-shadow:0 6px 18px rgba(3,45,96,.15);white-space:nowrap}
+.pill span{font-weight:500;color:#5A6B82;font-size:16px;margin-left:6px}
+.bubble{position:absolute;background:#fff;border-radius:22px;padding:24px 30px;box-shadow:0 20px 50px rgba(3,45,96,.15);font-size:30px;line-height:1.35;color:#032D60}
+.bubble b{display:block;font-size:20px;color:#0176D3;margin-bottom:6px}
 </style></head><body>
 
 <!-- S1 constraint changed -->
 <div class="sc" id="s1"><div class="bg"></div><div class="grid"></div>
  <div class="k" style="position:absolute;left:150px;top:250px" id="s1k">Changed-constraint round</div>
  <div class="h" style="position:absolute;left:150px;top:310px;font-size:120px;width:1500px" id="s1h">The panel just<br><span class="red">changed the rules.</span></div>
- <div id="s1c" style="position:absolute;left:150px;top:640px;background:#fff;color:#1A1A1A;border-radius:22px 22px 22px 6px;padding:30px 36px;font-size:44px;font-weight:600;max-width:1300px;box-shadow:0 30px 80px rgba(0,0,0,.5)">"Ratings has to live in its own org, and share nothing."</div>
+ <div id="s1c" style="position:absolute;left:150px;top:640px;background:#0176D3;color:#fff;border-radius:22px 22px 6px 22px;padding:30px 36px;font-size:44px;font-weight:600;max-width:1300px;box-shadow:0 30px 80px rgba(0,0,0,.5)">"Ratings has to live in its own org, and share nothing."</div>
 </div>
 
 <!-- S2 meet Jack -->
 <div class="sc" id="s2"><div class="bg"></div><div class="grid"></div>
- <div class="ring" id="s2r" style="left:260px;top:240px;width:600px;height:600px"></div>
- <div class="av" id="s2a" style="left:310px;top:290px;width:500px;height:500px"><img src="jack.jpg"><i></i></div>
- <div style="position:absolute;left:960px;top:330px">
+ <div class="ring" id="s2r" style="display:none"></div>
+ <div id="s2a" style="position:absolute;left:180px;top:150px;width:620px;height:860px"><img src="jack-wave.png" style="height:860px;filter:drop-shadow(0 30px 40px rgba(3,45,96,.3))"></div>
+ <img class="crew" id="c0" src="crew-owl.png" style="left:1500px;top:640px;height:230px">
+ <img class="crew" id="c1" src="crew-armadillo.png" style="left:1700px;top:420px;height:200px">
+ <img class="crew" id="c2" src="crew-octopus.png" style="left:1440px;top:120px;height:200px">
+ <img class="crew" id="c3" src="crew-otter.png" style="left:1740px;top:760px;height:220px">
+ <div style="position:absolute;left:820px;top:330px">
   <div class="k">Meet</div>
   <div class="h" style="font-size:150px;margin-top:10px" id="s2n">Jack</div>
-  <div style="font-size:52px;color:#ddd;font-weight:600;margin-top:6px" id="s2t">Architecture Advisor</div>
-  <div style="margin-top:44px;display:flex;gap:18px" id="s2c"><span class="chip" style="background:#D6002A">Agentforce agent</span><span class="chip" style="background:#fff;color:#1A1A1A">Researches with Claude</span></div>
+  <div style="font-size:52px;color:#0176D3;font-weight:700;margin-top:6px" id="s2t">Architecture Advisor</div>
+  <div style="margin-top:44px;display:flex;gap:18px" id="s2c"><span class="chip" style="background:#0176D3;color:#fff">Agentforce agent</span><span class="chip" style="background:#fff;color:#032D60;box-shadow:0 8px 20px rgba(3,45,96,.12)">Researches with Claude</span></div>
  </div>
 </div>
 
@@ -61,17 +67,17 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family
  <div class="wire" id="w1" style="left:770px;top:505px;width:60px"></div>
  <div class="wire" id="w2" style="left:1130px;top:505px;width:60px"></div>
  <div class="wire" id="w3" style="left:1490px;top:505px;width:60px"></div>
- <div id="s3p" style="position:absolute;left:830px;top:680px;width:300px;text-align:center;font-size:26px;color:#ccc;border:2px dashed #555;border-radius:14px;padding:16px">Playbook<br><span style="color:#888;font-size:20px">baseline + 3 constraints</span></div>
+ <div id="s3p" style="position:absolute;left:830px;top:680px;width:300px;text-align:center;font-size:26px;color:#032D60;background:rgba(255,255,255,.7);border:2px dashed #7FA9D6;border-radius:14px;padding:16px;font-weight:700">Playbook<br><span style="color:#5A6B82;font-size:20px;font-weight:500">baseline + 8 constraints</span></div>
  <div class="cap" id="s3cap">Grounded in the plan. Researched in public.</div>
 </div>
 
 <!-- S4 the answer -->
 <div class="sc" id="s4"><div class="bg"></div>
- <div class="card" id="s4card" style="left:560px;top:80px;width:1100px"><img src="answer_c.png" style="width:1100px;display:block" id="s4img"></div>
- <div style="position:absolute;left:90px;top:220px;width:420px" id="s4l">
+ <div class="card" id="s4card" style="left:600px;top:150px;width:1240px;height:775px"><img src="studio_ratings.png" style="width:1240px;display:block;transform-origin:72% 38%" id="s4img"></div>
+ <div style="position:absolute;left:90px;top:250px;width:470px" id="s4l">
   <div class="k">Seconds later</div>
   <div class="h" style="font-size:66px;margin-top:16px">What changes.<br>What stays.<br><span class="red">What it costs.</span></div>
-  <div style="font-size:30px;color:#ccc;margin-top:28px;line-height:1.4">Tradeoff, new risk, and the exit criterion it touches.</div>
+  <div style="font-size:30px;color:#3E4A5C;margin-top:28px;line-height:1.4">Tradeoff, new risk, and the exit criterion it touches.</div>
  </div>
 </div>
 
@@ -86,19 +92,18 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#111;font-family
 <!-- S6 never silent -->
 <div class="sc" id="s6"><div class="bg"></div><div class="grid"></div>
  <div class="k" style="position:absolute;left:220px;top:130px">Three paths. Never silent.</div>
- <div class="lane" id="l0" style="top:260px"><span class="st" style="background:#D6002A"></span>Agentforce + Claude<small>the real path</small></div>
- <div class="lane" id="l1" style="top:460px"><span class="st" style="background:#fff"></span>Claude direct<small>if the org is down</small></div>
- <div class="lane" id="l2" style="top:660px"><span class="st" style="background:#777"></span>Offline playbook<small>if the network is down</small></div>
+ <div class="lane" id="l0" style="top:260px"><span class="st" style="background:#0176D3"></span>Agentforce + Claude<small>the real path</small></div>
+ <div class="lane" id="l1" style="top:460px"><span class="st" style="background:#7FB8EA"></span>Claude direct<small>if the org is down</small></div>
+ <div class="lane" id="l2" style="top:660px"><span class="st" style="background:#9AA5B4"></span>Offline playbook<small>if the network is down</small></div>
  <div class="x" id="x0" style="top:332px"></div>
  <div class="x" id="x1" style="top:532px"></div>
 </div>
 
 <!-- S7 close -->
 <div class="sc" id="s7"><div class="bg"></div><div class="grid"></div>
- <div class="av" id="s7a" style="left:810px;top:150px;width:300px;height:300px"><img src="jack.jpg"><i></i></div>
- <div class="h" style="position:absolute;left:0;width:1920px;text-align:center;top:520px;font-size:96px" id="s7h">Jack advises. <span class="red">The architect decides.</span></div>
- <div style="position:absolute;left:0;width:1920px;text-align:center;top:690px;font-size:40px;color:#ddd;font-weight:600" id="s7s">Clone it. Ask it. Deploy it.</div>
- <div style="position:absolute;left:0;width:1920px;text-align:center;top:790px;font-size:30px;color:#888;font-family:'DejaVu Sans Mono',monospace" id="s7u">github.com/derickafrica-ara/jack-architecture-advisor</div>
+ <div id="s7a" style="position:absolute;left:810px;top:70px;width:300px;height:420px;text-align:center"><img src="jack-cheer.png" style="height:420px;filter:drop-shadow(0 20px 30px rgba(3,45,96,.3))"></div><div class="h" style="position:absolute;left:0;width:1920px;text-align:center;top:520px;font-size:96px" id="s7h">Jack advises. <span class="red">The architect decides.</span></div>
+ <div style="position:absolute;left:0;width:1920px;text-align:center;top:690px;font-size:40px;color:#3E4A5C;font-weight:600" id="s7s">Clone it. Ask it. Deploy it.</div>
+ <div style="position:absolute;left:0;width:1920px;text-align:center;top:790px;font-size:30px;color:#0176D3;font-family:'DejaVu Sans Mono',monospace;font-weight:700" id="s7u">github.com/derickafrica-ara/jack-architecture-advisor</div>
 </div>
 
 <script>
@@ -114,17 +119,16 @@ function render(t){
   // S1
   let l=t-S[0]; show($('s1k'),io(l,0.1)); show($('s1h'),io(l,0.3,0.8),50); show($('s1c'),io(l,2.2,0.7),40);
   // S2
-  l=t-S[1]; const a=io(l,0.1,0.8); $('s2a').style.transform=`scale(${0.85+0.15*a})`; $('s2a').style.opacity=a;
+  l=t-S[1]; const a=io(l,0.1,0.8); $('s2a').style.transform=`translateY(${(1-a)*60}px)`; $('s2a').style.opacity=a;
   const pr=(l%2)/2; $('s2r').style.transform=`scale(${0.9+0.25*pr})`; $('s2r').style.opacity=(1-pr)*a;
-  show($('s2n'),io(l,0.5)); show($('s2t'),io(l,0.8)); show($('s2c'),io(l,2.4));
+  show($('s2n'),io(l,0.5)); for(let i=0;i<4;i++){const v=io(l,1.0+i*0.35,0.5);const e=$('c'+i);e.style.opacity=v;e.style.transform=`translateY(${(1-v)*40}px) translateY(${Math.sin((l+i)*1.6)*6}px)`;} show($('s2t'),io(l,0.8)); show($('s2c'),io(l,2.4));
   // S3
   l=t-S[2]; for(let i=0;i<5;i++){const v=io(l,0.3+i*1.3,0.5); show($('n'+i),v,20); $('n'+i).classList.toggle('on', l>0.3+i*1.3 && l<0.3+(i+1)*1.3+0.6);}
   for(let i=0;i<4;i++){$('w'+i).style.transform=`scaleX(${io(l,0.9+i*1.3,0.5)})`;}
   show($('s3p'),io(l,3.4)); show($('s3cap'),io(l,6.8));
   // S4: card rises, then scrolls through the sections
   l=t-S[3]; show($('s4l'),io(l,0.2)); const c=io(l,0.1,0.8); $('s4card').style.opacity=c;
-  $('s4card').style.transform=`translateY(${(1-c)*60}px)`; $('s4img').style.transform=`translateY(${ease(cl((l-2.2)/5.6))*-(1445*1100/1666-900)}px)`;
-  $('s4card').style.height='920px';
+  $('s4card').style.transform=`translateY(${(1-c)*60}px)`; $('s4img').style.transform=`scale(${1+0.42*ease(cl((l-2.0)/4.5))})`;
   // S5
   l=t-S[4]; for(let i=0;i<3;i++) show($('t'+i),io(l,0.8+i*1.8,0.6),30);
   // S6
@@ -132,7 +136,7 @@ function render(t){
   $('x0').style.transform=`scaleX(${io(l,1.8,0.5)})`; $('x0').style.transformOrigin='0 50%'; $('x0').style.opacity=l>1.8?1:0;
   $('x1').style.transform=`scaleX(${io(l,4.4,0.5)})`; $('x1').style.transformOrigin='0 50%'; $('x1').style.opacity=l>4.4?1:0;
   $('l0').style.opacity=l>2.3?0.45:$('l0').style.opacity; $('l1').style.opacity=l>4.9?0.45:$('l1').style.opacity;
-  $('l2').style.borderColor=l>5.0?'#ff1f45':'#444'; $('l2').style.boxShadow=l>5.0?'0 0 50px rgba(255,31,69,.45)':'none';
+  $('l2').style.borderColor=l>5.0?'#0176D3':'#C9DDF2'; $('l2').style.boxShadow=l>5.0?'0 0 0 6px rgba(1,118,211,.15)':'none';
   // S7
   l=t-S[6]; const b=io(l,0.1,0.7); $('s7a').style.opacity=b; $('s7a').style.transform=`scale(${0.85+0.15*b})`;
   show($('s7h'),io(l,0.4)); show($('s7s'),io(l,1.4)); show($('s7u'),io(l,2.0));
