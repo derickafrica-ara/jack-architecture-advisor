@@ -1,6 +1,6 @@
 # Jack, Architecture Advisor
 
-![Change one constraint. Jack tells you how the architecture adapts.](docs/media/hero.png)
+![Jack for Architecture. Change anything. Watch the plan redraw.](docs/media/hero.png)
 
 ### Change one constraint. Jack tells you how the architecture adapts.
 
@@ -60,8 +60,6 @@ Open **http://localhost:8010**, click Jack's bubble or one of the constraint car
 | Only Claude may be used | Run every agent on Salesforce-managed Claude and replace the GPT challenger with a Claude-versus-Claude challenger |
 
 Ask anything else and Jack reasons from the baseline architecture instead (live paths only).
-
-![Jack for Architecture](docs/img/jack-hero.png)
 
 ![Jack redrawing the blueprint for the Snowflake constraint](docs/img/jack-studio.png)
 

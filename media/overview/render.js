@@ -1,5 +1,5 @@
 // Renders media/overview/index.html to an mp4, frame by frame (Playwright -> ffmpeg).
-// Assets expected next to index.html in a work dir: jack.jpg, answer_c.png. Usage: node render.js <workdir> <out.mp4>
+// Assets live next to index.html: studio_ratings.png (studio after "What if 1"), Jack and crew PNGs, hills.png. Usage: node render.js <workdir> <out.mp4>
 const {chromium}=require('playwright');const {spawn}=require('child_process');
 const dir=process.argv[2]||'/tmp/mv', out=process.argv[3]||dir+'/video_silent.mp4';
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1920,height:1080}});
