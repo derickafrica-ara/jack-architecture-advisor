@@ -27,7 +27,7 @@ Jack gives every answer the same seven parts:
 
 Watch the 53-second overview:
 
-https://github.com/user-attachments/assets/2c825637-72dc-4c0e-889f-4fb6865cc9bc
+https://github.com/user-attachments/assets/f3cf2643-c3d6-4405-bc8a-6ba830b3e337
 
 ## Who it's for
 
